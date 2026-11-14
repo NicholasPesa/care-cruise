@@ -1,0 +1,208 @@
+-- Reconstructed from the submitted final model; NOT a live MySQL export.
+
+-- 18 original business tables. Run only through the fresh Part II migration.
+
+-- No CREATE DATABASE, USE, DROP or foreign-key disabling statements.
+
+CREATE TABLE `NTN_ACTIVITY` (
+  `ACTIVITY_ID` DECIMAL(2,0) NOT NULL COMMENT 'Unique identifier of the activity',
+  `ACTIVITY_NAME` VARCHAR(30) NOT NULL COMMENT 'Name of the entertainment or activity like the casino',
+  `MIN_AGE` DECIMAL(2,0) NULL COMMENT 'Minimum guest age for the activity, empty when there is no limit',
+  PRIMARY KEY (`ACTIVITY_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_ACTIVITY_UNIT` (
+  `UNIT_ID` DECIMAL(2,0) NOT NULL COMMENT 'Unique identifier of the activity unit',
+  `FLOOR` DECIMAL(2,0) NOT NULL COMMENT 'Floor of the ship where this unit is',
+  `ACTIVITY_ID` DECIMAL(2,0) NOT NULL COMMENT 'Activity this unit belongs to',
+  PRIMARY KEY (`UNIT_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_GROUP` (
+  `GROUP_NUMBER` DECIMAL(4,0) NOT NULL COMMENT 'Group number assigned within its trip',
+  `GROUP_TYPE` VARCHAR(15) NOT NULL COMMENT 'Type of the group such as Individual, Family, Friends or Other',
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'Trip the group is booked on and part of the group''s key ',
+  PRIMARY KEY (`GROUP_NUMBER`, `TRIP_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_GROUP_STATEROOM` (
+  `GROUP_NUMBER` DECIMAL(4,0) NOT NULL COMMENT 'Group that booked the stateroom',
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'Trip that the stateroom is booked for',
+  `STATEROOM_NUMBER` DECIMAL(4,0) NOT NULL COMMENT 'The stateroom booked by the group',
+  `PRICE_PER_NIGHT` DECIMAL(6,2) NOT NULL COMMENT 'Sale price in USD per passenger per night for this stateroom on this trip',
+  PRIMARY KEY (`GROUP_NUMBER`, `TRIP_ID`, `STATEROOM_NUMBER`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_MEAL` (
+  `MEAL_ID` DECIMAL(2,0) NOT NULL COMMENT 'Unique identifier of the meal type',
+  `MEAL_NAME` VARCHAR(20) NOT NULL COMMENT 'What is served like breakfast, lunch or dinner',
+  PRIMARY KEY (`MEAL_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_PACKAGE` (
+  `PACKAGE_ID` DECIMAL(2,0) NOT NULL COMMENT 'Unique identifier of the package',
+  `PACKAGE_NAME` VARCHAR(40) NOT NULL COMMENT 'Name of the package like Unlimited Bar',
+  `PACKAGE_PRICE` DECIMAL(5,2) NOT NULL COMMENT 'Price of the package per person in USD',
+  `PRICE_BASIS` VARCHAR(10) NOT NULL COMMENT 'This is for whether the price is per night or per trip',
+  `MIN_AGE` DECIMAL(2,0) NOT NULL COMMENT 'Minimum guest age to buy the package',
+  PRIMARY KEY (`PACKAGE_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_PASSENGER` (
+  `PASSENGER_ID` DECIMAL(8,0) NOT NULL COMMENT 'Unique identifier of the passenger',
+  `FIRST_NAME` VARCHAR(30) NOT NULL COMMENT 'First name of the passenger',
+  `LAST_NAME` VARCHAR(30) NOT NULL COMMENT 'Last name of the passenger',
+  `BIRTH_DATE` DATE NOT NULL COMMENT 'Date of birth of the passenger, used to find the age',
+  `GENDER` VARCHAR(10) NOT NULL COMMENT 'Gender of the passenger such as Male, Female or Unknown',
+  `NATIONALITY` VARCHAR(30) NOT NULL COMMENT 'Nationality of the passenger',
+  `EMAIL` VARCHAR(50) NULL COMMENT 'Email address of the passenger, empty for kids',
+  `PHONE` VARCHAR(20) NULL COMMENT 'Phone number of the passenger, empty for children',
+  `STREET` VARCHAR(50) NOT NULL COMMENT 'Street address of the passenger',
+  `CITY` VARCHAR(30) NOT NULL COMMENT 'City of the passenger address',
+  `STATE` VARCHAR(30) NULL COMMENT 'State or province of the passenger address, empty where the country has none',
+  `POSTAL_CODE` VARCHAR(10) NULL COMMENT 'Postal or zip code of the passenger address, empty where the country has none',
+  `COUNTRY` VARCHAR(30) NOT NULL COMMENT 'Country of the passenger address',
+  `GROUP_NUMBER` DECIMAL(4,0) NOT NULL COMMENT 'Group that the passenger belongs to on that trip',
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'The trip of the passenger''s group',
+  PRIMARY KEY (`PASSENGER_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_PASSENGER_PACKAGE` (
+  `PASSENGER_ID` DECIMAL(8,0) NOT NULL COMMENT 'The passenger who bought the package',
+  `PACKAGE_ID` DECIMAL(2,0) NOT NULL COMMENT 'Package the passenger bought',
+  `PURCHASE_DATE` DATE NOT NULL COMMENT 'Date the passenger bought the package for the whole trip',
+  PRIMARY KEY (`PASSENGER_ID`, `PACKAGE_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_PAYMENT` (
+  `PAYMENT_ID` DECIMAL(8,0) NOT NULL COMMENT 'Unique identifier of the payment transaction',
+  `PAYMENT_DATE` DATE NOT NULL COMMENT 'Date of the payment',
+  `PAYMENT_AMOUNT` DECIMAL(8,2) NOT NULL COMMENT 'Amount of the payment in USD',
+  `PAYMENT_METHOD` VARCHAR(15) NOT NULL COMMENT 'Method of payment like credit card, debit card, bank transfer or even cash',
+  `GROUP_NUMBER` DECIMAL(4,0) NOT NULL COMMENT 'The group number that made the payment',
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'the trip number the payment is for',
+  PRIMARY KEY (`PAYMENT_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_PORT` (
+  `PORT_ID` DECIMAL(3,0) NOT NULL COMMENT 'Unique identifier of the port',
+  `PORT_NAME` VARCHAR(50) NOT NULL COMMENT 'Name of the port',
+  `STREET` VARCHAR(50) NOT NULL COMMENT 'Street address of the port',
+  `CITY` VARCHAR(30) NOT NULL COMMENT 'City of the port',
+  `STATE` VARCHAR(30) NULL COMMENT 'State or province of the port, empty where the country has none',
+  `POSTAL_CODE` VARCHAR(10) NULL COMMENT 'Postal or zip code of the port, empty where the country has none',
+  `COUNTRY` VARCHAR(30) NOT NULL COMMENT 'Country of the port',
+  `NEAREST_AIRPORT` VARCHAR(50) NOT NULL COMMENT 'Name of the airport nearest to the port',
+  `PARKING_SPOTS` DECIMAL(5,0) NOT NULL COMMENT 'Number of parking spots at the port',
+  PRIMARY KEY (`PORT_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_RESTAURANT` (
+  `RESTAURANT_ID` DECIMAL(2,0) NOT NULL COMMENT 'Unique identifier of the restaurant',
+  `RESTAURANT_NAME` VARCHAR(30) NOT NULL COMMENT 'Name of the restaurant like Italian Specialty',
+  `OPEN_TIME` TIME NOT NULL COMMENT 'Time the restaurant opens each day',
+  `CLOSE_TIME` TIME NOT NULL COMMENT 'Time the restaurant closes each day',
+  `FLOOR` DECIMAL(2,0) NOT NULL COMMENT 'Floor of the ship where the restaurant is',
+  `IN_SPECIALTY_PKG` CHAR(1) NOT NULL COMMENT 'Whether the specialty dining package covers the restaurant Y=yes and N=no',
+  PRIMARY KEY (`RESTAURANT_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_RESTAURANT_MEAL` (
+  `RESTAURANT_ID` DECIMAL(2,0) NOT NULL COMMENT 'Restaurant that serves this meal',
+  `MEAL_ID` DECIMAL(2,0) NOT NULL COMMENT 'Meal served at this restaurant',
+  PRIMARY KEY (`RESTAURANT_ID`, `MEAL_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_STATEROOM` (
+  `STATEROOM_NUMBER` DECIMAL(4,0) NOT NULL COMMENT 'Unique number of the stateroom',
+  `LOCATION` VARCHAR(10) NOT NULL COMMENT 'Side of the ship where the stateroom is, Forward, Aft, Left or Right',
+  `STATEROOM_TYPE_ID` DECIMAL(2,0) NOT NULL COMMENT 'Type of stateroom',
+  PRIMARY KEY (`STATEROOM_NUMBER`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_STATEROOM_TYPE` (
+  `STATEROOM_TYPE_ID` DECIMAL(2,0) NOT NULL COMMENT 'Unique identifier of the stateroom type',
+  `TYPE_NAME` VARCHAR(30) NOT NULL COMMENT 'Name of the stateroom type like The Haven Suite',
+  `SIZE_SQFT` DECIMAL(4,0) NOT NULL COMMENT 'Size of the stateroom in square feet',
+  `NUM_BEDS` DECIMAL(1,0) NOT NULL COMMENT 'Number of beds for guests aged 5 and up',
+  `NUM_BATHROOMS` DECIMAL(2,1) NOT NULL COMMENT 'Number of bathrooms, half bathrooms allowed like 1.5',
+  `NUM_BALCONIES` DECIMAL(1,0) NOT NULL COMMENT 'Number of balconies, 0 when there is none',
+  PRIMARY KEY (`STATEROOM_TYPE_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_TRIP` (
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'Unique trip number',
+  `START_DATETIME` DATETIME NOT NULL COMMENT 'Date and time the ship leaves the start port',
+  `END_DATETIME` DATETIME NOT NULL COMMENT 'Date and time the ship arrives at the end port',
+  `END_PORT_ID` DECIMAL(3,0) NOT NULL COMMENT 'The port where the trip ends, can be the start port for a round trip',
+  `START_PORT_ID` DECIMAL(3,0) NOT NULL COMMENT 'Port where trip starts',
+  PRIMARY KEY (`TRIP_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_TRIP_ACTIVITY` (
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'Trip that offers this activity',
+  `ACTIVITY_ID` DECIMAL(2,0) NOT NULL COMMENT 'Activity offered on this trip',
+  PRIMARY KEY (`TRIP_ID`, `ACTIVITY_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_TRIP_PORT` (
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'Trip that makes this port stop',
+  `PORT_ID` DECIMAL(3,0) NOT NULL COMMENT 'Port visited on this stop',
+  `ARRIVAL_DATETIME` DATETIME NOT NULL COMMENT 'Date and time the ship arrives at this port stop',
+  `DEPARTURE_DATETIME` DATETIME NOT NULL COMMENT 'Date and time the ship leaves this port stop',
+  PRIMARY KEY (`TRIP_ID`, `PORT_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `NTN_TRIP_RESTAURANT` (
+  `TRIP_ID` DECIMAL(6,0) NOT NULL COMMENT 'Trip that offers this restaurant',
+  `RESTAURANT_ID` DECIMAL(2,0) NOT NULL COMMENT 'Restaurant open on this trip',
+  PRIMARY KEY (`TRIP_ID`, `RESTAURANT_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `NTN_ACTIVITY_UNIT` ADD CONSTRAINT `NTN_ACT_UNIT_ACTIVITY_FK` FOREIGN KEY (`ACTIVITY_ID`) REFERENCES `NTN_ACTIVITY` (`ACTIVITY_ID`);
+
+ALTER TABLE `NTN_GROUP` ADD CONSTRAINT `NTN_GROUP_TRIP_FK` FOREIGN KEY (`TRIP_ID`) REFERENCES `NTN_TRIP` (`TRIP_ID`);
+
+ALTER TABLE `NTN_GROUP_STATEROOM` ADD CONSTRAINT `NTN_GRP_STRM_STATEROOM_FK` FOREIGN KEY (`STATEROOM_NUMBER`) REFERENCES `NTN_STATEROOM` (`STATEROOM_NUMBER`);
+
+ALTER TABLE `NTN_GROUP_STATEROOM` ADD CONSTRAINT `NTN_GRP_STRM_GROUP_FK` FOREIGN KEY (`GROUP_NUMBER`, `TRIP_ID`) REFERENCES `NTN_GROUP` (`GROUP_NUMBER`, `TRIP_ID`);
+
+ALTER TABLE `NTN_PASSENGER` ADD CONSTRAINT `NTN_PASSENGER_GROUP_FK` FOREIGN KEY (`GROUP_NUMBER`, `TRIP_ID`) REFERENCES `NTN_GROUP` (`GROUP_NUMBER`, `TRIP_ID`);
+
+ALTER TABLE `NTN_PASSENGER_PACKAGE` ADD CONSTRAINT `NTN_PASS_PKG_PASSENGER_FK` FOREIGN KEY (`PASSENGER_ID`) REFERENCES `NTN_PASSENGER` (`PASSENGER_ID`);
+
+ALTER TABLE `NTN_PASSENGER_PACKAGE` ADD CONSTRAINT `NTN_PASS_PKG_PACKAGE_FK` FOREIGN KEY (`PACKAGE_ID`) REFERENCES `NTN_PACKAGE` (`PACKAGE_ID`);
+
+ALTER TABLE `NTN_PAYMENT` ADD CONSTRAINT `NTN_PAYMENT_GROUP_FK` FOREIGN KEY (`GROUP_NUMBER`, `TRIP_ID`) REFERENCES `NTN_GROUP` (`GROUP_NUMBER`, `TRIP_ID`);
+
+ALTER TABLE `NTN_RESTAURANT_MEAL` ADD CONSTRAINT `NTN_REST_MEAL_MEAL_FK` FOREIGN KEY (`MEAL_ID`) REFERENCES `NTN_MEAL` (`MEAL_ID`);
+
+ALTER TABLE `NTN_RESTAURANT_MEAL` ADD CONSTRAINT `NTN_REST_MEAL_RESTAURANT_FK` FOREIGN KEY (`RESTAURANT_ID`) REFERENCES `NTN_RESTAURANT` (`RESTAURANT_ID`);
+
+ALTER TABLE `NTN_STATEROOM` ADD CONSTRAINT `NTN_STATEROOM_STRM_TYPE_FK` FOREIGN KEY (`STATEROOM_TYPE_ID`) REFERENCES `NTN_STATEROOM_TYPE` (`STATEROOM_TYPE_ID`);
+
+ALTER TABLE `NTN_TRIP` ADD CONSTRAINT `NTN_TRIP_END_PORT_FK` FOREIGN KEY (`END_PORT_ID`) REFERENCES `NTN_PORT` (`PORT_ID`);
+
+ALTER TABLE `NTN_TRIP` ADD CONSTRAINT `NTN_TRIP_START_PORT_FK` FOREIGN KEY (`START_PORT_ID`) REFERENCES `NTN_PORT` (`PORT_ID`);
+
+ALTER TABLE `NTN_TRIP_ACTIVITY` ADD CONSTRAINT `NTN_TRIP_ACT_TRIP_FK` FOREIGN KEY (`TRIP_ID`) REFERENCES `NTN_TRIP` (`TRIP_ID`);
+
+ALTER TABLE `NTN_TRIP_ACTIVITY` ADD CONSTRAINT `NTN_TRIP_ACT_ACTIVITY_FK` FOREIGN KEY (`ACTIVITY_ID`) REFERENCES `NTN_ACTIVITY` (`ACTIVITY_ID`);
+
+ALTER TABLE `NTN_TRIP_PORT` ADD CONSTRAINT `NTN_TRIP_PORT_PORT_FK` FOREIGN KEY (`PORT_ID`) REFERENCES `NTN_PORT` (`PORT_ID`);
+
+ALTER TABLE `NTN_TRIP_PORT` ADD CONSTRAINT `NTN_TRIP_PORT_TRIP_FK` FOREIGN KEY (`TRIP_ID`) REFERENCES `NTN_TRIP` (`TRIP_ID`);
+
+ALTER TABLE `NTN_TRIP_RESTAURANT` ADD CONSTRAINT `NTN_TRIP_REST_RESTAURANT_FK` FOREIGN KEY (`RESTAURANT_ID`) REFERENCES `NTN_RESTAURANT` (`RESTAURANT_ID`);
+
+ALTER TABLE `NTN_TRIP_RESTAURANT` ADD CONSTRAINT `NTN_TRIP_REST_TRIP_FK` FOREIGN KEY (`TRIP_ID`) REFERENCES `NTN_TRIP` (`TRIP_ID`);
+
+ALTER TABLE `NTN_STATEROOM` ADD CONSTRAINT `C_STATEROOM_LOCATION` CHECK (`LOCATION` IN ('Forward','Aft','Left','Right'));
+
+ALTER TABLE `NTN_STATEROOM_TYPE` ADD CONSTRAINT `C_STRM_TYPE_NUM_BEDS` CHECK (`NUM_BEDS` BETWEEN 1 AND 6);
+
+ALTER TABLE `NTN_PORT` ADD CONSTRAINT `C_PORT_STATE` CHECK (`COUNTRY` <> 'USA' OR `STATE` IS NOT NULL);
+
+ALTER TABLE `NTN_TRIP` ADD CONSTRAINT `C_TRIP_END_DATETIME` CHECK (`END_DATETIME` > `START_DATETIME`);
+
+ALTER TABLE `NTN_PASSENGER` ADD CONSTRAINT `C_PASSENGER_EMAIL` CHECK (`EMAIL` LIKE '%@%.%');

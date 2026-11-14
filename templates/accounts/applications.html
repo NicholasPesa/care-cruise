@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Employee approvals · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Employee access requests</h1>
+<h2>Pending</h2>
+<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Job title</th><th>Employee code</th><th>Justification</th><th>Submitted</th><th>Decision</th></tr></thead><tbody>
+{% for a in pending %}<tr><td>{{ a.user.email }}<br><span class="muted">{{ a.user.first_name }} {{ a.user.last_name }}</span></td><td>{{ a.job_title }}</td><td>{{ a.employee_code }}</td><td>{{ a.justification|default:'–' }}</td><td>{{ a.submitted_at|date:'Y-m-d H:i' }}</td>
+<td><form method="post" action="{% url 'review_application' a.id %}" class="inline">{% csrf_token %}<select name="decision"><option value="APPROVED">Approve</option><option value="REJECTED">Reject</option></select><input name="review_note" maxlength="200" placeholder="Note (optional)"><button class="small">Save</button></form></td></tr>
+{% empty %}<tr><td colspan="6">No pending requests.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Decided</h2>
+<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Job title</th><th>Status</th><th>Reviewed by</th><th>When</th><th>Note</th></tr></thead><tbody>
+{% for a in decided %}<tr><td>{{ a.user.email }}</td><td>{{ a.job_title }}</td><td>{{ a.get_status_display }}</td><td>{{ a.reviewed_by.email|default:'–' }}</td><td>{{ a.reviewed_at|date:'Y-m-d H:i' }}</td><td>{{ a.review_note|default:'–' }}</td></tr>
+{% empty %}<tr><td colspan="6">None yet.</td></tr>{% endfor %}</tbody></table></div>
+<p><a href="{% url 'admin:index' %}">Full account administration (Django admin)</a></p>
+{% endblock %}

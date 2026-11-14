@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Staff · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Staff workspace</h1>
+{% include 'staff/_nav.html' %}
+<div class="two-col">
+<section><h2>Recent bookings</h2>{% include 'cruise/_booking_table.html' with bookings=recent show_owner=True %}</section>
+<section><h2>Table counts</h2><div class="table-wrap"><table><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>{% for c in counts %}<tr><td>{{ c.table }}</td><td>{{ c.count }}</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}

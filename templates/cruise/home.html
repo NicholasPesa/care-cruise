@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">CRUISE ANYTIME RECREATION EXCELLENCE</p>
+<h1>Your next journey starts here.</h1>
+<p class="intro">Browse upcoming sailings, compare staterooms and packages, and book your group online.</p>
+<p><a class="button" href="{% url 'trips' %}">Explore trips</a> {% if not user.is_authenticated %}<a class="button secondary" href="{% url 'register' %}">Create an account</a>{% endif %}</p>
+<h2>Next departures</h2>
+<div class="cards">
+{% for trip in trips %}
+  <article><p class="eyebrow">TRIP {{ trip.trip_id }}</p>
+  <h3><a href="{% url 'trip_detail' trip.trip_id %}">{{ trip.departure_port }} → {{ trip.arrival_port }}</a></h3>
+  <p>{{ trip.starts|date:'D, M j, Y' }} · {{ trip.nights }} night{{ trip.nights|pluralize }} · {{ trip.rooms_available }} of {{ trip.rooms_offered }} rooms free</p>
+  {% if trip.lowest_rate %}<p class="price">from ${{ trip.lowest_rate }} / person / night</p>{% endif %}</article>
+{% empty %}<p>No upcoming trips are loaded yet. Staff can add trips, or run the synthetic demo seed.</p>{% endfor %}
+</div>
+{% endblock %}

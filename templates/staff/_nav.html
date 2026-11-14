@@ -1,0 +1,4 @@
+<nav class="subnav" aria-label="Staff sections">
+<a href="{% url 'staff' %}">Overview</a><a href="{% url 'staff_bookings' %}">Bookings</a><a href="{% url 'staff_payments' %}">Payment ledger</a><a href="{% url 'reports' %}">Reports</a>
+{% for t in tables %}<a href="{% url 'table_list' t.key %}">{{ t.label }}</a>{% endfor %}
+</nav>

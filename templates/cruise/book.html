@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% block title %}Book trip {{ trip.trip_id }} · CARE Cruise{% endblock %}
+{% block content %}
+<p class="eyebrow">TRIP {{ trip.trip_id }} · {{ trip.starts|date:'M j, Y' }} · {{ trip.nights }} night{{ trip.nights|pluralize }}</p>
+<h1>Book {{ trip.departure_port }} → {{ trip.arrival_port }}</h1>
+<p class="muted">Pick the staterooms for your group, then add every passenger and the room they will sleep in. Guests aged 5+ use a bed and pay the room rate; children under {{ fare_min_age }} travel free. Everything is saved in one transaction.</p>
+<form method="post" class="booking" novalidate>{% csrf_token %}
+{{ form.request_id }}
+{% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<fieldset><legend>1. Group</legend>
+<p><label for="{{ form.group_type.id_for_label }}">Group type</label>{{ form.group_type }}{{ form.group_type.errors }}</p>
+</fieldset>
+<fieldset><legend>2. Staterooms</legend>
+{{ form.rooms.errors }}
+<div class="room-choices">{{ form.rooms }}</div>
+</fieldset>
+<fieldset><legend>3. Passengers</legend>
+{{ formset.management_form }}
+{% if formset.non_form_errors %}<ul class="errorlist">{% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<div id="passengers">
+{% for f in formset %}
+<div class="passenger-card"><h3>Passenger <span class="n">{{ forloop.counter }}</span></h3>
+<div class="grid">{% for field in f %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</p>{% endfor %}</div></div>
+{% endfor %}
+</div>
+<template id="passenger-template"><div class="passenger-card"><h3>Passenger <span class="n">__N__</span></h3><div class="grid">{% for field in formset.empty_form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</p>{% endfor %}</div></div></template>
+<p><button type="button" class="secondary" id="add-passenger">Add another passenger</button></p>
+</fieldset>
+<p><button>Create booking</button> <a href="{% url 'trip_detail' trip.trip_id %}">Cancel</a></p>
+</form>
+<script>
+(function () {
+  var add = document.getElementById('add-passenger'), total = document.getElementById('id_p-TOTAL_FORMS');
+  var max = parseInt(document.getElementById('id_p-MAX_NUM_FORMS').value, 10);
+  add.addEventListener('click', function () {
+    var n = parseInt(total.value, 10);
+    if (n >= max) { add.disabled = true; return; }
+    var html = document.getElementById('passenger-template').innerHTML.replace(/__prefix__/g, n).replace(/__N__/g, n + 1);
+    document.getElementById('passengers').insertAdjacentHTML('beforeend', html);
+    total.value = n + 1;
+  });
+})();
+</script>
+{% endblock %}

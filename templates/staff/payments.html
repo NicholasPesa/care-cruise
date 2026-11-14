@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Payment ledger · Staff · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Simulated payment ledger</h1>
+<p class="muted">Append-only. Payments are recorded from the booking page; this ledger is read-only.</p>
+<div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Method</th><th>Trip</th><th>Group</th><th>Recorded by</th><th></th></tr></thead><tbody>
+{% for p in payments %}<tr><td>#{{ p.id }}</td><td>{{ p.paid_on|date:'Y-m-d' }}</td><td>${{ p.amount }}</td><td>{{ p.method }}</td><td>{{ p.trip_id }}</td><td>{{ p.group_number }}</td><td>{{ p.recorded_by|default:'–' }}</td><td><a href="{% url 'booking_detail' p.trip_id p.group_number %}">Booking</a></td></tr>
+{% empty %}<tr><td colspan="8">No payments yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

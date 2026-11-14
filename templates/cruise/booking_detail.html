@@ -1,0 +1,60 @@
+{% extends 'base.html' %}{% block title %}Booking {{ group.trip_id }}/{{ group.group_number }} · CARE Cruise{% endblock %}
+{% block content %}
+<p class="eyebrow">TRIP {{ group.trip_id }} · GROUP {{ group.group_number }} · {{ group.group_type|upper }}</p>
+<h1>{{ trip.departure_port }} → {{ trip.arrival_port }}</h1>
+<p class="intro">{{ trip.starts|date:'M j, Y g:i a' }} → {{ trip.ends|date:'M j, Y g:i a' }} · {{ bill.nights }} night{{ bill.nights|pluralize }}{% if user.is_staff %} · owner: {{ group.owner_email|default:'none (historical row)' }}{% endif %}</p>
+{% if locked %}<p class="notice lock">Payments have been recorded, so fare-relevant details (passengers, birth dates, rooms, packages) are locked. Contact details can still be corrected.</p>{% endif %}
+
+<div class="two-col">
+<section>
+<h2>Staterooms</h2>
+<div class="table-wrap"><table><thead><tr><th>Room</th><th>Type</th><th>Location</th><th>Beds</th><th>Rate/night</th><th>Occupants</th><th></th></tr></thead><tbody>
+{% for r in rooms %}<tr><td>{{ r.number }}</td><td>{{ r.type_name }}</td><td>{{ r.location }}</td><td>{{ r.beds }}</td><td>${{ r.rate }}</td><td>{{ r.occupants }}</td>
+<td>{% if not locked %}<form method="post" action="{% url 'remove_room' group.trip_id group.group_number r.number %}" onsubmit="return confirm('Remove stateroom {{ r.number }}?')">{% csrf_token %}<button class="text-button danger">Remove</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if not locked %}<form method="post" action="{% url 'add_room' group.trip_id group.group_number %}" class="inline">{% csrf_token %}{{ room_form.stateroom_number }}<button class="small">Add stateroom</button></form>{% endif %}
+</section>
+<section>
+<h2>Bill</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Rate</th><th>×</th><th>Charge</th></tr></thead><tbody>
+{% for l in bill.lines %}<tr><td>{% if l.kind == 'room' %}{{ l.name }} (age {{ l.age }}) · room {{ l.room }}{% if l.note %} · {{ l.note }}{% endif %}{% else %}{{ l.name }} · {{ l.package }}{% endif %}</td><td>${{ l.rate }}</td><td>{{ l.nights }}</td><td>${{ l.charge }}</td></tr>{% endfor %}
+<tr class="total"><td colspan="3">Rooms</td><td>${{ bill.room_total }}</td></tr>
+<tr class="total"><td colspan="3">Packages</td><td>${{ bill.package_total }}</td></tr>
+<tr class="total"><td colspan="3">Total</td><td>${{ bill.total }}</td></tr>
+<tr><td colspan="3">Paid ({{ bill.payment_count }} payment{{ bill.payment_count|pluralize }})</td><td>−${{ bill.paid }}</td></tr>
+<tr class="total grand"><td colspan="3">Balance due</td><td>${{ bill.balance }}</td></tr>
+</tbody></table></div>
+</section>
+</div>
+
+<h2>Passengers</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Born</th><th>Gender</th><th>Nationality</th><th>Email</th><th>Phone</th><th>Room</th><th>Packages</th><th></th></tr></thead><tbody>
+{% for p in passengers %}<tr><td>{{ p.id }}</td><td>{{ p.first_name }} {{ p.last_name }}</td><td>{{ p.birth_date|date:'Y-m-d' }}</td><td>{{ p.gender }}</td><td>{{ p.nationality }}</td><td>{{ p.email|default:'–' }}</td><td>{{ p.phone|default:'–' }}</td><td>{{ p.stateroom_number|default:'–' }}</td><td>{{ p.package_names|default:'–' }}</td>
+<td class="actions"><a class="button small secondary" href="{% url 'edit_passenger' group.trip_id group.group_number p.id %}">Edit</a>
+{% if not locked %}<form method="post" action="{% url 'delete_passenger' group.trip_id group.group_number p.id %}" onsubmit="return confirm('Remove {{ p.first_name }} {{ p.last_name }} from this booking?')">{% csrf_token %}<button class="text-button danger">Remove</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if not locked %}<p><a class="button small" href="{% url 'add_passenger' group.trip_id group.group_number %}">Add passenger</a></p>{% endif %}
+
+<h2>Packages</h2>
+<div class="table-wrap"><table><thead><tr><th>Passenger</th><th>Package</th><th>Basis</th><th>Unit price (snapshot)</th><th>Bought</th><th>Charge</th><th></th></tr></thead><tbody>
+{% for l in bill.lines %}{% if l.kind == 'package' %}<tr><td>{{ l.name }}</td><td>{{ l.package }}</td><td>{{ l.basis }}</td><td>${{ l.rate }}</td><td>{{ l.purchase_date|date:'Y-m-d' }}</td><td>${{ l.charge }}</td>
+<td>{% if not locked %}<form method="post" action="{% url 'remove_package' group.trip_id group.group_number l.passenger_id l.package_id %}">{% csrf_token %}<button class="text-button danger">Remove</button></form>{% endif %}</td></tr>{% endif %}{% empty %}{% endfor %}
+</tbody></table></div>
+{% if not locked %}<form method="post" action="{% url 'buy_package' group.trip_id group.group_number %}" class="inline">{% csrf_token %}{{ package_form.passenger_id }} {{ package_form.package_id }}<button class="small">Buy package</button></form>{% endif %}
+
+<h2>Payments (simulated)</h2>
+<div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Method</th><th>Recorded by</th></tr></thead><tbody>
+{% for p in payments %}<tr><td>#{{ p.id }}</td><td>{{ p.paid_on|date:'Y-m-d' }}</td><td>${{ p.amount }}</td><td>{{ p.method }}</td><td>{{ p.recorded_by|default:'–' }}</td></tr>
+{% empty %}<tr><td colspan="5">No payments recorded.</td></tr>{% endfor %}</tbody></table></div>
+{% if bill.balance > 0 %}
+<form method="post" action="{% url 'pay' group.trip_id group.group_number %}" class="payment">{% csrf_token %}{{ payment_form.request_id }}
+<p class="muted">Course demonstration: this records a payment ledger entry only. No card number is collected and nothing is charged.</p>
+<p><label for="{{ payment_form.amount.id_for_label }}">Amount (USD)</label>{{ payment_form.amount }}</p>
+<p><label for="{{ payment_form.method.id_for_label }}">Method</label>{{ payment_form.method }}</p>
+<button>Record simulated payment</button></form>
+{% else %}<p class="notice">This booking is fully paid.</p>{% endif %}
+
+{% if not locked %}
+<form method="post" action="{% url 'delete_booking' group.trip_id group.group_number %}" class="danger-zone" onsubmit="return confirm('Delete this entire booking? Its staterooms are released.')">{% csrf_token %}{% if user.is_staff %}<input type="hidden" name="from" value="staff">{% endif %}<button class="danger">Delete booking</button></form>
+{% endif %}
+{% endblock %}

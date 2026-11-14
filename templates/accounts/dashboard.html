@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}My account · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Welcome, {{ user.first_name|default:user.email }}</h1>
+<p class="muted">Signed in as {{ user.email }} · role: {% if user.is_superuser %}administrator{% elif user.is_staff %}employee{% else %}customer{% endif %}</p>
+{% if application %}<p class="notice">Employee access request ({{ application.job_title }}): <strong>{{ application.get_status_display }}</strong>{% if application.review_note %} · {{ application.review_note }}{% endif %}</p>{% endif %}
+<h2>My bookings</h2>
+{% include 'cruise/_booking_table.html' with bookings=bookings %}
+<p><a class="button" href="{% url 'trips' %}">Explore trips</a></p>
+{% endblock %}

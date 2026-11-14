@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Rooms and packages · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Staterooms and packages</h1>
+<h2>Stateroom types</h2>
+<p class="muted">Beds count guests aged 5 and up; children under 5 stay free. Per-night prices rise by location: Forward, Aft, Left, Right. Trip-specific rates are shown on each trip page.</p>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Size (sq ft)</th><th>Beds</th><th>Bathrooms</th><th>Balconies</th><th>Rooms on ship</th></tr></thead><tbody>
+{% for t in types %}<tr><td>{{ t.name }}</td><td>{{ t.sqft }}</td><td>{{ t.beds }}</td><td>{{ t.bathrooms }}</td><td>{{ t.balconies }}</td><td>{{ t.rooms }}</td></tr>{% endfor %}</tbody></table></div>
+<h2>Packages</h2>
+<p class="muted">Packages are bought per passenger for the whole trip and cannot be bought for part of a trip. Prices are copied to the booking at purchase time.</p>
+<div class="table-wrap"><table><thead><tr><th>Package</th><th>Price</th><th>Basis</th><th>Minimum age at departure</th></tr></thead><tbody>
+{% for p in packages %}<tr><td>{{ p.name }}</td><td>${{ p.price }}</td><td>{% if p.basis == 'PER_NIGHT' %}per person per night{% else %}per person for the trip{% endif %}</td><td>{{ p.min_age }}+</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Business reports · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Business analyses</h1>
+<p class="muted">Six SQL analyses executed live against the NTN_CARE_PART2 database.</p>
+<div class="cards">{% for key, r in all.items %}<article><p class="eyebrow">{{ key|upper }} · {{ r.construct }}</p><h3><a href="{% url 'report' key %}">{{ r.title }}</a></h3><p>{{ r.question }}</p></article>{% endfor %}</div>
+{% endblock %}

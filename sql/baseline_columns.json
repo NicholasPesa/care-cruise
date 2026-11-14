@@ -1,0 +1,405 @@
+{
+  "tables": [
+    {
+      "name": "NTN_ACTIVITY",
+      "pk": [
+        "ACTIVITY_ID"
+      ],
+      "columns": [
+        {
+          "name": "ACTIVITY_ID"
+        },
+        {
+          "name": "ACTIVITY_NAME"
+        },
+        {
+          "name": "MIN_AGE"
+        }
+      ]
+    },
+    {
+      "name": "NTN_ACTIVITY_UNIT",
+      "pk": [
+        "UNIT_ID"
+      ],
+      "columns": [
+        {
+          "name": "UNIT_ID"
+        },
+        {
+          "name": "FLOOR"
+        },
+        {
+          "name": "ACTIVITY_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_GROUP",
+      "pk": [
+        "GROUP_NUMBER",
+        "TRIP_ID"
+      ],
+      "columns": [
+        {
+          "name": "GROUP_NUMBER"
+        },
+        {
+          "name": "GROUP_TYPE"
+        },
+        {
+          "name": "TRIP_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_GROUP_STATEROOM",
+      "pk": [
+        "GROUP_NUMBER",
+        "TRIP_ID",
+        "STATEROOM_NUMBER"
+      ],
+      "columns": [
+        {
+          "name": "GROUP_NUMBER"
+        },
+        {
+          "name": "TRIP_ID"
+        },
+        {
+          "name": "STATEROOM_NUMBER"
+        },
+        {
+          "name": "PRICE_PER_NIGHT"
+        }
+      ]
+    },
+    {
+      "name": "NTN_MEAL",
+      "pk": [
+        "MEAL_ID"
+      ],
+      "columns": [
+        {
+          "name": "MEAL_ID"
+        },
+        {
+          "name": "MEAL_NAME"
+        }
+      ]
+    },
+    {
+      "name": "NTN_PACKAGE",
+      "pk": [
+        "PACKAGE_ID"
+      ],
+      "columns": [
+        {
+          "name": "PACKAGE_ID"
+        },
+        {
+          "name": "PACKAGE_NAME"
+        },
+        {
+          "name": "PACKAGE_PRICE"
+        },
+        {
+          "name": "PRICE_BASIS"
+        },
+        {
+          "name": "MIN_AGE"
+        }
+      ]
+    },
+    {
+      "name": "NTN_PASSENGER",
+      "pk": [
+        "PASSENGER_ID"
+      ],
+      "columns": [
+        {
+          "name": "PASSENGER_ID"
+        },
+        {
+          "name": "FIRST_NAME"
+        },
+        {
+          "name": "LAST_NAME"
+        },
+        {
+          "name": "BIRTH_DATE"
+        },
+        {
+          "name": "GENDER"
+        },
+        {
+          "name": "NATIONALITY"
+        },
+        {
+          "name": "EMAIL"
+        },
+        {
+          "name": "PHONE"
+        },
+        {
+          "name": "STREET"
+        },
+        {
+          "name": "CITY"
+        },
+        {
+          "name": "STATE"
+        },
+        {
+          "name": "POSTAL_CODE"
+        },
+        {
+          "name": "COUNTRY"
+        },
+        {
+          "name": "GROUP_NUMBER"
+        },
+        {
+          "name": "TRIP_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_PASSENGER_PACKAGE",
+      "pk": [
+        "PASSENGER_ID",
+        "PACKAGE_ID"
+      ],
+      "columns": [
+        {
+          "name": "PASSENGER_ID"
+        },
+        {
+          "name": "PACKAGE_ID"
+        },
+        {
+          "name": "PURCHASE_DATE"
+        }
+      ]
+    },
+    {
+      "name": "NTN_PAYMENT",
+      "pk": [
+        "PAYMENT_ID"
+      ],
+      "columns": [
+        {
+          "name": "PAYMENT_ID"
+        },
+        {
+          "name": "PAYMENT_DATE"
+        },
+        {
+          "name": "PAYMENT_AMOUNT"
+        },
+        {
+          "name": "PAYMENT_METHOD"
+        },
+        {
+          "name": "GROUP_NUMBER"
+        },
+        {
+          "name": "TRIP_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_PORT",
+      "pk": [
+        "PORT_ID"
+      ],
+      "columns": [
+        {
+          "name": "PORT_ID"
+        },
+        {
+          "name": "PORT_NAME"
+        },
+        {
+          "name": "STREET"
+        },
+        {
+          "name": "CITY"
+        },
+        {
+          "name": "STATE"
+        },
+        {
+          "name": "POSTAL_CODE"
+        },
+        {
+          "name": "COUNTRY"
+        },
+        {
+          "name": "NEAREST_AIRPORT"
+        },
+        {
+          "name": "PARKING_SPOTS"
+        }
+      ]
+    },
+    {
+      "name": "NTN_RESTAURANT",
+      "pk": [
+        "RESTAURANT_ID"
+      ],
+      "columns": [
+        {
+          "name": "RESTAURANT_ID"
+        },
+        {
+          "name": "RESTAURANT_NAME"
+        },
+        {
+          "name": "OPEN_TIME"
+        },
+        {
+          "name": "CLOSE_TIME"
+        },
+        {
+          "name": "FLOOR"
+        },
+        {
+          "name": "IN_SPECIALTY_PKG"
+        }
+      ]
+    },
+    {
+      "name": "NTN_RESTAURANT_MEAL",
+      "pk": [
+        "RESTAURANT_ID",
+        "MEAL_ID"
+      ],
+      "columns": [
+        {
+          "name": "RESTAURANT_ID"
+        },
+        {
+          "name": "MEAL_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_STATEROOM",
+      "pk": [
+        "STATEROOM_NUMBER"
+      ],
+      "columns": [
+        {
+          "name": "STATEROOM_NUMBER"
+        },
+        {
+          "name": "LOCATION"
+        },
+        {
+          "name": "STATEROOM_TYPE_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_STATEROOM_TYPE",
+      "pk": [
+        "STATEROOM_TYPE_ID"
+      ],
+      "columns": [
+        {
+          "name": "STATEROOM_TYPE_ID"
+        },
+        {
+          "name": "TYPE_NAME"
+        },
+        {
+          "name": "SIZE_SQFT"
+        },
+        {
+          "name": "NUM_BEDS"
+        },
+        {
+          "name": "NUM_BATHROOMS"
+        },
+        {
+          "name": "NUM_BALCONIES"
+        }
+      ]
+    },
+    {
+      "name": "NTN_TRIP",
+      "pk": [
+        "TRIP_ID"
+      ],
+      "columns": [
+        {
+          "name": "TRIP_ID"
+        },
+        {
+          "name": "START_DATETIME"
+        },
+        {
+          "name": "END_DATETIME"
+        },
+        {
+          "name": "END_PORT_ID"
+        },
+        {
+          "name": "START_PORT_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_TRIP_ACTIVITY",
+      "pk": [
+        "TRIP_ID",
+        "ACTIVITY_ID"
+      ],
+      "columns": [
+        {
+          "name": "TRIP_ID"
+        },
+        {
+          "name": "ACTIVITY_ID"
+        }
+      ]
+    },
+    {
+      "name": "NTN_TRIP_PORT",
+      "pk": [
+        "TRIP_ID",
+        "PORT_ID"
+      ],
+      "columns": [
+        {
+          "name": "TRIP_ID"
+        },
+        {
+          "name": "PORT_ID"
+        },
+        {
+          "name": "ARRIVAL_DATETIME"
+        },
+        {
+          "name": "DEPARTURE_DATETIME"
+        }
+      ]
+    },
+    {
+      "name": "NTN_TRIP_RESTAURANT",
+      "pk": [
+        "TRIP_ID",
+        "RESTAURANT_ID"
+      ],
+      "columns": [
+        {
+          "name": "TRIP_ID"
+        },
+        {
+          "name": "RESTAURANT_ID"
+        }
+      ]
+    }
+  ]
+}

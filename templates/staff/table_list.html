@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load care_extras %}{% block title %}{{ spec.label }} · Staff · CARE Cruise{% endblock %}
+{% block content %}
+<h1>{{ spec.label }} <span class="muted">({{ spec.table }})</span></h1>
+{% include 'staff/_nav.html' %}
+<p><a class="button small" href="{% url 'table_create' spec.key %}">New record</a></p>
+<div class="table-wrap"><table><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for r in rows %}<tr>{% for c in columns %}<td>{{ r|get_item:c|default_if_none:'' }}</td>{% endfor %}
+<td class="actions"><a class="button small secondary" href="{% url 'table_edit' spec.key r.pk_slug %}">Edit</a><form method="post" action="{% url 'table_delete' spec.key r.pk_slug %}" onsubmit="return confirm('Delete this record?')">{% csrf_token %}<button class="text-button danger">Delete</button></form></td></tr>
+{% empty %}<tr><td colspan="{{ columns|length|add:1 }}">No rows.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Explore trips · CARE Cruise{% endblock %}
+{% block content %}
+<h1>Explore trips</h1>
+<form method="get" class="search inline">
+  <label for="q">Port, city or country</label><input id="q" name="q" value="{{ query }}" maxlength="100">
+  <label><input type="radio" name="when" value="upcoming" {% if upcoming %}checked{% endif %}> Upcoming</label>
+  <label><input type="radio" name="when" value="all" {% if not upcoming %}checked{% endif %}> All</label>
+  <button>Search</button>
+</form>
+<div class="table-wrap"><table>
+<thead><tr><th>Trip</th><th>Route</th><th>Departs</th><th>Returns</th><th>Nights</th><th>Stops</th><th>Rooms free</th><th>From</th><th></th></tr></thead>
+<tbody>
+{% for trip in trips %}
+<tr><td>{{ trip.trip_id }}</td><td><a href="{% url 'trip_detail' trip.trip_id %}">{{ trip.departure_port }} → {{ trip.arrival_port }}</a></td>
+<td>{{ trip.starts|date:'M j, Y g:i a' }}</td><td>{{ trip.ends|date:'M j, Y g:i a' }}</td><td>{{ trip.nights }}</td><td>{{ trip.stop_count }}</td>
+<td>{{ trip.rooms_available }} / {{ trip.rooms_offered }}</td><td>{% if trip.lowest_rate %}${{ trip.lowest_rate }}{% else %}–{% endif %}</td>
+<td>{% if trip.bookable and trip.rooms_available %}<a class="button small" href="{% url 'book_trip' trip.trip_id %}">Book</a>{% elif trip.bookable %}<span class="muted">Sold out</span>{% else %}<span class="muted">Departed</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9">No matching trips.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

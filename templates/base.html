@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CARE Cruise{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+<header><nav aria-label="Main navigation">
+  <a class="brand" href="{% url 'home' %}">CARE Cruise</a>
+  <a href="{% url 'trips' %}">Trips</a>
+  <a href="{% url 'catalog' %}">Rooms &amp; packages</a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'my_bookings' %}">My bookings</a>
+    <a href="{% url 'dashboard' %}">My account</a>
+    {% if user.is_staff %}<a class="staff-link" href="{% url 'staff' %}">Staff</a>{% endif %}
+    {% if user.is_superuser %}<a class="staff-link" href="{% url 'applications' %}">Approvals</a>{% endif %}
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="text-button">Log out ({{ user.email }})</button></form>
+  {% else %}
+    <a href="{% url 'login' %}">Log in</a><a class="button small" href="{% url 'register' %}">Create account</a>
+  {% endif %}
+</nav></header>
+<main>
+{% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer>CARE Cruise · CS-GY 6083 Part II course project · Payments are simulated; no real charges occur. · Demonstration data is synthetic.</footer>
+</body></html>

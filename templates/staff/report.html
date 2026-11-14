@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}{{ report.title }} · CARE Cruise{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ report.key|upper }} · {{ report.construct }}</p>
+<h1>{{ report.title }}</h1>
+<p class="intro"><strong>Business question:</strong> {{ report.question }}</p>
+<nav class="subnav">{% for key, r in all.items %}<a href="{% url 'report' key %}" {% if key == report.key %}class="active"{% endif %}>{{ key|upper }}</a>{% endfor %} <a href="{% url 'api_report' report.key %}">JSON</a></nav>
+<h2>Result ({{ report.rows|length }} row{{ report.rows|length|pluralize }})</h2>
+<div class="table-wrap"><table><thead><tr>{% for c in report.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in report.rows %}<tr>{% for v in row %}<td>{{ v|default_if_none:'NULL' }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ report.columns|length }}">No rows.</td></tr>{% endfor %}</tbody></table></div>
+<h2>SQL</h2>
+<pre class="sql">{{ report.sql }}</pre>
+{% endblock %}

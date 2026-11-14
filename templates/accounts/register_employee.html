@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Employee access · CARE Cruise{% endblock %}
+{% block content %}<section class="account"><h1>Request employee access</h1>
+<p class="muted">This creates a normal account and a pending request. An administrator verifies your employee code before staff pages open; you cannot grant yourself staff access.</p>
+<form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text|safe }}</span>{% endif %}{{ field.errors }}</p>{% endfor %}
+<button>Submit request</button></form></section>{% endblock %}

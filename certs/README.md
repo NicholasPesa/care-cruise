@@ -1,0 +1,1 @@
+Download the CA certificate for your dedicated Aiven MySQL service and save it here as mysql-ca.pem before deploying or running cloud management commands. This CA certificate is public and may be committed. Keep your database password in the ignored .env.vercel file and in Vercel environment variables.

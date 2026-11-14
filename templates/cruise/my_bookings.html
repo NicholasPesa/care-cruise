@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}My bookings · CARE Cruise{% endblock %}
+{% block content %}
+<h1>My bookings</h1>
+{% include 'cruise/_booking_table.html' with bookings=bookings %}
+<p><a class="button" href="{% url 'trips' %}">Book another trip</a></p>
+{% endblock %}

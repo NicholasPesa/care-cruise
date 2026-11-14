@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Log in · CARE Cruise{% endblock %}
+{% block content %}<section class="account"><h1>Log in</h1>
+<form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+<p><label for="{{ form.username.id_for_label }}">Email</label>{{ form.username }}{{ form.username.errors }}</p>
+<p><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{{ form.password.errors }}</p>
+<input type="hidden" name="next" value="{{ next }}"><button>Log in</button></form>
+<p>New here? <a href="{% url 'register' %}">Create a customer account</a> · <a href="{% url 'register_employee' %}">Request employee access</a></p></section>{% endblock %}

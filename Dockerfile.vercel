@@ -1,0 +1,22 @@
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DJANGO_SETTINGS_MODULE=config.vercel
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential default-libmysqlclient-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.lock.txt requirements-vercel.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-vercel.txt \
+    && useradd --system --create-home care \
+    && chown care /app
+COPY --chown=care:care accounts ./accounts
+COPY --chown=care:care config ./config
+COPY --chown=care:care cruise ./cruise
+COPY --chown=care:care sql ./sql
+COPY --chown=care:care static ./static
+COPY --chown=care:care templates ./templates
+COPY --chown=care:care certs ./certs
+COPY --chown=care:care manage.py ./
+COPY --chown=care:care scripts/serve_vercel.sh ./scripts/
+USER care
+RUN DJANGO_SETTINGS_MODULE=config.settings DJANGO_SECRET_KEY=static-build-key-only python manage.py collectstatic --noinput --verbosity 0
+CMD ["sh", "scripts/serve_vercel.sh"]
