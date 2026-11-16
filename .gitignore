@@ -9,3 +9,7 @@ staticfiles/
 .railway/
 *.zip
 .DS_Store
+
+frontend/node_modules/
+
+static/dist/

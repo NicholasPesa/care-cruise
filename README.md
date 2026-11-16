@@ -104,7 +104,7 @@ Before clicking Deploy, enter the following as environment variables for **Produ
 | MYSQL_USER | Aiven database username |
 | MYSQL_PASSWORD | Aiven database password |
 
-The container sets DJANGO_SETTINGS_MODULE=config.vercel, installs the native MySQL client libraries, and collects static files while building. Vercel supplies the listening PORT. Django reads the generated Vercel URL through its system environment variables. If automatic exposure of system environment variables is disabled in your Vercel project, enable it or set DJANGO_ALLOWED_HOSTS explicitly to the production hostname.
+The container sets DJANGO_SETTINGS_MODULE=config.vercel, compiles the redesigned frontend with npm, installs the native MySQL client libraries, and collects hashed static files while building. Vercel supplies the listening PORT. Django reads the generated Vercel URL through its system environment variables. If automatic exposure of system environment variables is disabled in your Vercel project, enable it or set DJANGO_ALLOWED_HOSTS explicitly to the production hostname.
 
 Click Deploy and read the build and runtime logs. Wait for Ready. Keep Preview deployments attached to a separate demo database if you configure them later.
 

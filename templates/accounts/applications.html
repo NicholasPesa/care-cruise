@@ -1,14 +1,47 @@
-{% extends 'base.html' %}{% block title %}Employee approvals · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% block title %}Employee approvals, CARE Cruise{% endblock %}
 {% block content %}
-<h1>Employee access requests</h1>
-<h2>Pending</h2>
-<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Job title</th><th>Employee code</th><th>Justification</th><th>Submitted</th><th>Decision</th></tr></thead><tbody>
-{% for a in pending %}<tr><td>{{ a.user.email }}<br><span class="muted">{{ a.user.first_name }} {{ a.user.last_name }}</span></td><td>{{ a.job_title }}</td><td>{{ a.employee_code }}</td><td>{{ a.justification|default:'–' }}</td><td>{{ a.submitted_at|date:'Y-m-d H:i' }}</td>
-<td><form method="post" action="{% url 'review_application' a.id %}" class="inline">{% csrf_token %}<select name="decision"><option value="APPROVED">Approve</option><option value="REJECTED">Reject</option></select><input name="review_note" maxlength="200" placeholder="Note (optional)"><button class="small">Save</button></form></td></tr>
-{% empty %}<tr><td colspan="6">No pending requests.</td></tr>{% endfor %}</tbody></table></div>
-<h2>Decided</h2>
-<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Job title</th><th>Status</th><th>Reviewed by</th><th>When</th><th>Note</th></tr></thead><tbody>
-{% for a in decided %}<tr><td>{{ a.user.email }}</td><td>{{ a.job_title }}</td><td>{{ a.get_status_display }}</td><td>{{ a.reviewed_by.email|default:'–' }}</td><td>{{ a.reviewed_at|date:'Y-m-d H:i' }}</td><td>{{ a.review_note|default:'–' }}</td></tr>
-{% empty %}<tr><td colspan="6">None yet.</td></tr>{% endfor %}</tbody></table></div>
-<p><a href="{% url 'admin:index' %}">Full account administration (Django admin)</a></p>
+<section class="wrap pt-8 sm:pt-12">
+  <h1>Employee access requests</h1>
+  <p class="mt-2 max-w-[70ch] text-ink-muted">Administrator review. Approving a request is the only way an account gains the Staff pages; rejecting it leaves the account as a customer.</p>
+</section>
+<section class="wrap pt-10" aria-labelledby="pending-h">
+  <h2 id="pending-h" class="mb-3">Pending</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Pending requests">
+  <table class="tt stack">
+    <thead><tr><th scope="col">Applicant</th><th scope="col">Job title</th><th scope="col">Employee code</th><th scope="col">Justification</th><th scope="col">Submitted</th><th scope="col">Decision</th></tr></thead>
+    <tbody>
+    {% for a in pending %}
+    <tr>
+      <td class="lead" data-label="Applicant"><span class="route">{{ a.user.first_name }} {{ a.user.last_name }}</span><span class="block text-[13px] text-ink-muted">{{ a.user.email }}</span></td>
+      <td data-label="Job title">{{ a.job_title }}</td>
+      <td class="tnum" data-label="Employee code">{{ a.employee_code }}</td>
+      <td data-label="Justification">{{ a.justification|default:'none given' }}</td>
+      <td class="tnum" data-label="Submitted">{{ a.submitted_at|date:'M j, Y g:i a' }}</td>
+      <td class="actions" data-label="Decision">
+        <form method="post" action="{% url 'review_application' a.id %}" class="flex flex-wrap items-end gap-2">
+          {% csrf_token %}
+          <div class="field mb-0 w-32"><label for="decision-{{ a.id }}" class="sr-only">Decision for {{ a.user.email }}</label><select name="decision" id="decision-{{ a.id }}"><option value="APPROVED">Approve</option><option value="REJECTED">Reject</option></select></div>
+          <div class="field mb-0 w-44"><label for="note-{{ a.id }}" class="sr-only">Review note</label><input name="review_note" id="note-{{ a.id }}" maxlength="200" placeholder="Note, optional" autocomplete="off"></div>
+          <button type="submit" class="btn btn-sm btn-primary">Save decision</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="py-6 text-ink-muted" data-label="">No pending requests. New requests arrive when someone uses Request employee access on the log-in page.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="wrap pt-10" aria-labelledby="decided-h">
+  <h2 id="decided-h" class="mb-3">Decided</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Decided requests">
+  <table class="tt compact">
+    <thead><tr><th scope="col">Applicant</th><th scope="col">Job title</th><th scope="col">Status</th><th scope="col">Reviewed by</th><th scope="col">When</th><th scope="col">Note</th></tr></thead>
+    <tbody>
+    {% for a in decided %}<tr><td>{{ a.user.email }}</td><td>{{ a.job_title }}</td><td>{{ a.get_status_display }}</td><td>{{ a.reviewed_by.email|default:'not recorded' }}</td><td class="tnum whitespace-nowrap">{{ a.reviewed_at|date:'M j, Y g:i a' }}</td><td>{{ a.review_note|default:'none' }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="py-4 text-ink-muted">No decisions yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="mt-4 text-[15px]"><a href="{% url 'admin:index' %}">Full account administration (Django admin)</a></p>
+</section>
 {% endblock %}

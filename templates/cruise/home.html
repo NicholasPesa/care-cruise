@@ -1,16 +1,41 @@
 {% extends 'base.html' %}
+{% block title %}CARE Cruise sailings timetable{% endblock %}
 {% block content %}
-<p class="eyebrow">CRUISE ANYTIME RECREATION EXCELLENCE</p>
-<h1>Your next journey starts here.</h1>
-<p class="intro">Browse upcoming sailings, compare staterooms and packages, and book your group online.</p>
-<p><a class="button" href="{% url 'trips' %}">Explore trips</a> {% if not user.is_authenticated %}<a class="button secondary" href="{% url 'register' %}">Create an account</a>{% endif %}</p>
-<h2>Next departures</h2>
-<div class="cards">
-{% for trip in trips %}
-  <article><p class="eyebrow">TRIP {{ trip.trip_id }}</p>
-  <h3><a href="{% url 'trip_detail' trip.trip_id %}">{{ trip.departure_port }} → {{ trip.arrival_port }}</a></h3>
-  <p>{{ trip.starts|date:'D, M j, Y' }} · {{ trip.nights }} night{{ trip.nights|pluralize }} · {{ trip.rooms_available }} of {{ trip.rooms_offered }} rooms free</p>
-  {% if trip.lowest_rate %}<p class="price">from ${{ trip.lowest_rate }} / person / night</p>{% endif %}</article>
-{% empty %}<p>No upcoming trips are loaded yet. Staff can add trips, or run the synthetic demo seed.</p>{% endfor %}
-</div>
+<section class="wrap pt-8 sm:pt-12">
+  {% if lead %}
+  <p class="label">Next departure</p>
+  <div class="mt-2 grid gap-8 border-t border-ink pt-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
+    <div>
+      <h1 class="route text-[2.4rem] leading-[1.05] sm:text-[3.2rem]">{{ lead.departure_port }}<br><span class="text-ink-muted">to</span> {{ lead.arrival_port }}</h1>
+      <p class="mt-3 text-[17px] text-ink-muted">{{ lead.departure_city }}, {{ lead.departure_country }} to {{ lead.arrival_city }}, {{ lead.arrival_country }}. Sailing {{ lead.trip_id }}.</p>
+      <p class="mt-6"><a class="btn btn-primary" href="{% url 'trip_detail' lead.trip_id %}">Open this sailing</a></p>
+    </div>
+    <dl class="facts lg:grid-cols-2">
+      <div><dt>Departs</dt><dd>{{ lead.starts|date:'D M j, Y' }}<span class="block text-[14px] text-ink-muted">{{ lead.starts|date:'g:i a' }}</span></dd></div>
+      <div><dt>Returns</dt><dd>{{ lead.ends|date:'D M j, Y' }}<span class="block text-[14px] text-ink-muted">{{ lead.ends|date:'g:i a' }}</span></dd></div>
+      <div><dt>Nights</dt><dd>{{ lead.nights }}</dd></div>
+      <div><dt>Ports of call</dt><dd>{{ lead.stop_count }}</dd></div>
+      <div><dt>Rooms available</dt><dd>{{ lead.rooms_available }} of {{ lead.rooms_offered }}</dd></div>
+      <div><dt>Fare from</dt><dd>{% if lead.lowest_rate %}${{ lead.lowest_rate|floatformat:2 }}<span class="block text-[14px] text-ink-muted">per person per night</span>{% else %}not priced yet{% endif %}</dd></div>
+    </dl>
+  </div>
+  {% else %}
+  <h1>No upcoming sailings</h1>
+  <p class="mt-3 max-w-[60ch]">The timetable is empty. Staff can add trips, ports and room rates from the staff pages, or load the synthetic demo catalog.</p>
+  {% endif %}
+</section>
+<section class="wrap pt-12">
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+    <h2>Later sailings</h2>
+    <a class="text-[15px]" href="{% url 'trips' %}">All sailings and search</a>
+  </div>
+  {% include 'cruise/_trip_rows.html' with trips=others empty="No further sailings are scheduled after the next departure." %}
+</section>
+<section class="wrap pt-12">
+  <div class="grid gap-6 border-t border-rule pt-5 text-[15px] sm:grid-cols-3">
+    <div><h3 class="mb-1">Fares</h3><p class="text-ink-muted">Room rates are per fare-paying passenger per night. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free.</p></div>
+    <div><h3 class="mb-1">Rooms</h3><p class="text-ink-muted">A booking holds one or more staterooms for a group. Beds count guests aged {{ BED_MIN_AGE }} and up. <a href="{% url 'catalog' %}">Room types and packages</a>.</p></div>
+    <div><h3 class="mb-1">Payments</h3><p class="text-ink-muted">Payments on this site are simulated ledger entries for a course project. After the first payment, fare-changing edits are locked.</p></div>
+  </div>
+</section>
 {% endblock %}

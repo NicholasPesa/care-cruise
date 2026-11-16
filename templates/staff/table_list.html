@@ -1,10 +1,24 @@
-{% extends "base.html" %}{% load care_extras %}{% block title %}{{ spec.label }} · Staff · CARE Cruise{% endblock %}
+{% extends "base.html" %}{% load care_extras %}{% block title %}{{ spec.label }}, staff, CARE Cruise{% endblock %}
 {% block content %}
-<h1>{{ spec.label }} <span class="muted">({{ spec.table }})</span></h1>
-{% include 'staff/_nav.html' %}
-<p><a class="button small" href="{% url 'table_create' spec.key %}">New record</a></p>
-<div class="table-wrap"><table><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}<th></th></tr></thead><tbody>
-{% for r in rows %}<tr>{% for c in columns %}<td>{{ r|get_item:c|default_if_none:'' }}</td>{% endfor %}
-<td class="actions"><a class="button small secondary" href="{% url 'table_edit' spec.key r.pk_slug %}">Edit</a><form method="post" action="{% url 'table_delete' spec.key r.pk_slug %}" onsubmit="return confirm('Delete this record?')">{% csrf_token %}<button class="text-button danger">Delete</button></form></td></tr>
-{% empty %}<tr><td colspan="{{ columns|length|add:1 }}">No rows.</td></tr>{% endfor %}</tbody></table></div>
+<section class="wrap pt-8 sm:pt-12">
+  <p class="label">Catalog table {{ spec.table }}</p>
+  <h1 class="mt-1">{{ spec.label }}</h1>
+  {% staff_nav %}
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-[14px] text-ink-muted" aria-live="polite">{{ rows|length }} record{{ rows|length|pluralize }}. Records still referenced by other tables cannot be deleted.</p>
+    <a class="btn btn-sm btn-primary" href="{% url 'table_create' spec.key %}">New record</a>
+  </div>
+  <div class="table-wrap mt-3" tabindex="0" role="region" aria-label="{{ spec.label }} records">
+  <table class="tt compact">
+    <thead><tr>{% for c in columns %}<th scope="col">{{ c|colname }}</th>{% endfor %}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {% for r in rows %}<tr>{% for c in columns %}<td class="tnum">{{ r|get_item:c|default_if_none:'' }}</td>{% endfor %}
+      <td class="actions"><a class="btn btn-sm" href="{% url 'table_edit' spec.key r.pk_slug %}">Edit</a>
+        <form method="post" action="{% url 'table_delete' spec.key r.pk_slug %}" id="del-{{ spec.key }}-{{ r.pk_slug }}" class="ml-2 inline">{% csrf_token %}</form>
+        {% confirm_submit "del-{a}-{b}" "Delete" "Delete this record?" "The row is removed from the catalog table if nothing else references it." "Delete record" a=spec.key b=r.pk_slug %}</td></tr>
+    {% empty %}<tr><td colspan="{{ columns|length|add:1 }}" class="py-6 text-ink-muted">No records yet. Use New record to add the first one.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
 {% endblock %}

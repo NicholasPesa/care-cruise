@@ -10,3 +10,7 @@
 
 .vercel/
 staticfiles/
+
+frontend/node_modules/
+
+static/dist/

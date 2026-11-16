@@ -1,8 +1,21 @@
-{% extends 'base.html' %}{% block title %}{{ spec.label }} · Staff · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% block title %}{% if editing %}Edit{% else %}New{% endif %} {{ spec.label|lower }} record, CARE Cruise{% endblock %}
 {% block content %}
-<p class="eyebrow">{{ spec.table }}</p>
-<h1>{% if editing %}Edit{% else %}New{% endif %} {{ spec.label|lower }} record</h1>
-<form method="post" class="account wide" novalidate>{% csrf_token %}{{ form.non_field_errors }}
-<div class="grid">{% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</p>{% endfor %}</div>
-<button>Save</button> <a href="{% url 'table_list' spec.key %}">Cancel</a></form>
+<section class="wrap pt-8 sm:pt-12">
+  <p class="label">Catalog table {{ spec.table }}</p>
+  <h1 class="mt-1">{% if editing %}Edit{% else %}New{% endif %} {{ spec.label|lower }} record</h1>
+  <p class="mt-2 max-w-[70ch] text-ink-muted">{% if editing %}Key columns cannot change. {% endif %}Business rules such as price ordering, non-overlapping trips and port stops inside the trip window are checked on save.</p>
+  <form method="post" novalidate class="mt-6 max-w-[960px]">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="errorlist nonfield" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <div class="fields">
+    {% for field in form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-ink-muted">(optional)</span>{% endif %}</label>{{ field }}{% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</div>
+    {% endfor %}
+    </div>
+    <div class="mt-2 flex flex-wrap items-center gap-4 border-t border-ink pt-5">
+      <button type="submit" class="btn btn-primary">Save record</button>
+      <a href="{% url 'table_list' spec.key %}">Cancel</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

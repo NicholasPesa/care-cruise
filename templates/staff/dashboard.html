@@ -1,9 +1,21 @@
-{% extends 'base.html' %}{% block title %}Staff · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% load care_extras %}{% block title %}Staff, CARE Cruise{% endblock %}
 {% block content %}
-<h1>Staff workspace</h1>
-{% include 'staff/_nav.html' %}
-<div class="two-col">
-<section><h2>Recent bookings</h2>{% include 'cruise/_booking_table.html' with bookings=recent show_owner=True %}</section>
-<section><h2>Table counts</h2><div class="table-wrap"><table><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>{% for c in counts %}<tr><td>{{ c.table }}</td><td>{{ c.count }}</td></tr>{% endfor %}</tbody></table></div></section>
-</div>
+<section class="wrap pt-8 sm:pt-12">
+  <h1>Staff</h1>
+  <p class="mt-2 max-w-[70ch] text-ink-muted">Employees search bookings, read the simulated payment ledger, maintain the catalog tables and run the six business reports. Customers never see these pages.</p>
+  {% staff_nav %}
+</section>
+<section class="wrap grid gap-10 pt-10">
+  <div aria-labelledby="recent-h">
+    <h2 id="recent-h" class="mb-3">Recent bookings</h2>
+    {% include 'cruise/_booking_table.html' with bookings=recent show_owner=True empty="No bookings recorded yet." %}
+  </div>
+  <div aria-labelledby="counts-h">
+    <h2 id="counts-h" class="mb-3">Rows per table</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Row counts table"><table class="tt compact max-w-[560px]">
+      <thead><tr><th scope="col">Table</th><th scope="col" class="num">Rows</th></tr></thead>
+      <tbody>{% for c in counts %}<tr><td class="font-mono text-[13px]">{{ c.table }}</td><td class="num">{{ c.count }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</section>
 {% endblock %}

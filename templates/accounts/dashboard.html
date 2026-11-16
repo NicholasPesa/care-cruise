@@ -1,9 +1,22 @@
-{% extends 'base.html' %}{% block title %}My account · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% block title %}My account, CARE Cruise{% endblock %}
 {% block content %}
-<h1>Welcome, {{ user.first_name|default:user.email }}</h1>
-<p class="muted">Signed in as {{ user.email }} · role: {% if user.is_superuser %}administrator{% elif user.is_staff %}employee{% else %}customer{% endif %}</p>
-{% if application %}<p class="notice">Employee access request ({{ application.job_title }}): <strong>{{ application.get_status_display }}</strong>{% if application.review_note %} · {{ application.review_note }}{% endif %}</p>{% endif %}
-<h2>My bookings</h2>
-{% include 'cruise/_booking_table.html' with bookings=bookings %}
-<p><a class="button" href="{% url 'trips' %}">Explore trips</a></p>
+<section class="wrap pt-8 sm:pt-12">
+  <h1>{{ user.first_name|default:user.email }}</h1>
+  <p class="mt-2 text-ink-muted">Signed in as {{ user.email }}, {% if user.is_superuser %}administrator{% elif user.is_staff %}employee{% else %}customer{% endif %}.</p>
+  {% if application %}
+  <p class="notice mt-4 max-w-[70ch]"><strong>Employee access request ({{ application.job_title }}): {{ application.get_status_display }}.</strong>
+    {% if application.status == 'PENDING' %} An administrator must approve it before the Staff pages open.{% elif application.status == 'APPROVED' %} The Staff pages are open to you.{% else %} The request was not approved.{% endif %}
+    {% if application.review_note %} Note from the reviewer: {{ application.review_note }}{% endif %}</p>
+  {% endif %}
+  <div class="mt-8 grid gap-x-8 gap-y-2 border-t border-rule pt-4 text-[15px] sm:grid-cols-3">
+    <p><a href="{% url 'trips' %}">Sailings timetable</a></p>
+    <p><a href="{% url 'my_bookings' %}">My bookings</a></p>
+    {% if user.is_staff %}<p><a href="{% url 'staff' %}">Staff pages</a></p>{% endif %}
+    {% if user.is_superuser %}<p><a href="{% url 'applications' %}">Employee approvals</a></p>{% endif %}
+  </div>
+</section>
+<section class="wrap pt-10">
+  <h2 class="mb-3">My bookings</h2>
+  {% include 'cruise/_booking_table.html' with bookings=bookings empty="No bookings yet. Choose a sailing from the timetable and use Book this trip." %}
+</section>
 {% endblock %}

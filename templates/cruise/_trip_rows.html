@@ -1,0 +1,24 @@
+{# Compact timetable rows for a list of sailings. Expects `trips` and `empty` text. #}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Sailings timetable">
+<table class="tt stack">
+  <thead><tr>
+    <th scope="col">Departs</th><th scope="col">Route</th><th scope="col" class="num">Nights</th>
+    <th scope="col" class="num">Stops</th><th scope="col" class="num">Rooms free</th><th scope="col" class="num">Fare from</th><th scope="col"><span class="sr-only">Open</span></th>
+  </tr></thead>
+  <tbody>
+  {% for trip in trips %}
+  <tr{% if not trip.bookable %} class="dim"{% endif %}>
+    <td class="tnum whitespace-nowrap" data-label="Departs">{{ trip.starts|date:'D M j, Y' }}<span class="block text-[13px] text-ink-muted">{{ trip.starts|date:'g:i a' }}</span></td>
+    <td class="lead md:min-w-[15rem]" data-label="Route"><a class="route no-underline hover:underline" href="{% url 'trip_detail' trip.trip_id %}">{{ trip.departure_port }} <span class="text-ink-muted">to</span> {{ trip.arrival_port }}</a><span class="block text-[13px] text-ink-muted">Sailing {{ trip.trip_id }} · returns {{ trip.ends|date:'M j' }}</span></td>
+    <td class="num" data-label="Nights">{{ trip.nights }}</td>
+    <td class="num" data-label="Stops">{{ trip.stop_count }}</td>
+    <td class="num" data-label="Rooms free">{{ trip.rooms_available }} of {{ trip.rooms_offered }}</td>
+    <td class="num" data-label="Fare from">{% if trip.lowest_rate %}${{ trip.lowest_rate|floatformat:2 }}<span class="block text-[12px] text-ink-muted">per person per night</span>{% else %}not priced{% endif %}</td>
+    <td class="actions">{% if trip.bookable and trip.rooms_available %}<a class="btn btn-sm" href="{% url 'trip_detail' trip.trip_id %}">Open</a>{% elif trip.bookable %}<span class="text-ink-muted">Sold out</span> <a class="ml-2 text-[14px]" href="{% url 'trip_detail' trip.trip_id %}">Details</a>{% else %}<span class="text-ink-muted">Departed</span> <a class="ml-2 text-[14px]" href="{% url 'trip_detail' trip.trip_id %}">Details</a>{% endif %}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7" class="py-6 text-ink-muted" data-label="">{{ empty }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

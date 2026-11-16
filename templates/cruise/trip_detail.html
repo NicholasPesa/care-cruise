@@ -1,37 +1,104 @@
-{% extends 'base.html' %}{% block title %}Trip {{ trip.trip_id }} · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% block title %}Sailing {{ trip.trip_id }}: {{ trip.departure_port }} to {{ trip.arrival_port }}, CARE Cruise{% endblock %}
 {% block content %}
-<p class="eyebrow">TRIP {{ trip.trip_id }}</p>
-<h1>{{ trip.departure_port }} to {{ trip.arrival_port }}</h1>
-<p class="intro">{{ trip.starts|date:'l, M j, Y, g:i a' }} → {{ trip.ends|date:'l, M j, Y, g:i a' }} · {{ trip.nights }} night{{ trip.nights|pluralize }} · {{ trip.departure_city }}, {{ trip.departure_country }} to {{ trip.arrival_city }}, {{ trip.arrival_country }}</p>
-{% if trip.bookable and trip.rooms_available %}<p><a class="button" href="{% url 'book_trip' trip.trip_id %}">Book this trip</a> <span class="muted">{{ trip.rooms_available }} of {{ trip.rooms_offered }} staterooms available</span></p>
-{% elif trip.bookable %}<p class="notice">All staterooms on this trip are booked.</p>{% else %}<p class="notice">This trip has already departed.</p>{% endif %}
+<section class="wrap pt-8 sm:pt-12">
+  <p class="label">Sailing {{ trip.trip_id }}</p>
+  <h1 class="route mt-1">{{ trip.departure_port }} <span class="text-ink-muted">to</span> {{ trip.arrival_port }}</h1>
+  <p class="mt-2 text-[17px] text-ink-muted">{{ trip.departure_city }}, {{ trip.departure_country }} to {{ trip.arrival_city }}, {{ trip.arrival_country }}</p>
+  <dl class="facts mt-6">
+    <div><dt>Departs</dt><dd>{{ trip.starts|date:'D M j, Y' }}<span class="block text-[14px] text-ink-muted">{{ trip.starts|date:'g:i a' }}</span></dd></div>
+    <div><dt>Returns</dt><dd>{{ trip.ends|date:'D M j, Y' }}<span class="block text-[14px] text-ink-muted">{{ trip.ends|date:'g:i a' }}</span></dd></div>
+    <div><dt>Nights</dt><dd>{{ trip.nights }}</dd></div>
+    <div><dt>Rooms available</dt><dd>{{ trip.rooms_available }} of {{ trip.rooms_offered }}</dd></div>
+    <div><dt>Fare from</dt><dd>{% if trip.lowest_rate %}${{ trip.lowest_rate|floatformat:2 }}<span class="block text-[14px] text-ink-muted">per person per night</span>{% else %}not priced yet{% endif %}</dd></div>
+  </dl>
+  <div class="mt-6">
+  {% if trip.bookable and trip.rooms_available %}
+    <a class="btn btn-primary" href="{% url 'book_trip' trip.trip_id %}">Book this trip</a>
+    {% if not user.is_authenticated %}<span class="ml-3 text-[14px] text-ink-muted">You will be asked to sign in or create an account first.</span>{% endif %}
+  {% elif trip.bookable %}
+    <p class="notice max-w-[60ch]">All staterooms on this sailing are booked. Choose another departure from the <a href="{% url 'trips' %}">timetable</a>.</p>
+  {% else %}
+    <p class="notice max-w-[60ch]">This sailing has already departed and is shown for reference. Upcoming departures are on the <a href="{% url 'trips' %}">timetable</a>.</p>
+  {% endif %}
+  </div>
+</section>
 
-<h2>Itinerary</h2>
-<div class="table-wrap"><table><thead><tr><th>Stop</th><th>Port</th><th>Arrive</th><th>Depart</th></tr></thead><tbody>
-<tr><td>Departure</td><td>{{ trip.departure_port }}</td><td>–</td><td>{{ trip.starts|date:'M j, g:i a' }}</td></tr>
-{% for s in stops %}<tr><td>Stop {{ forloop.counter }}</td><td>{{ s.port }} ({{ s.city }}, {{ s.country }})</td><td>{{ s.arrival|date:'M j, g:i a' }}</td><td>{{ s.departure|date:'M j, g:i a' }}</td></tr>{% endfor %}
-<tr><td>Arrival</td><td>{{ trip.arrival_port }}</td><td>{{ trip.ends|date:'M j, g:i a' }}</td><td>–</td></tr>
-</tbody></table></div>
+<section class="wrap pt-12" aria-labelledby="itinerary-h">
+  <h2 id="itinerary-h" class="mb-3">Itinerary</h2>
+  <ol class="itinerary">
+    <li>
+      <div class="when">{{ trip.starts|date:'D M j' }}</div>
+      <div><div class="port">{{ trip.departure_port }}</div><div class="text-[14px] text-ink-muted">{{ trip.departure_city }}, {{ trip.departure_country }}</div></div>
+      <div class="when col-start-2 sm:col-start-3 sm:text-right">Departs {{ trip.starts|date:'g:i a' }}</div>
+    </li>
+    {% for s in stops %}
+    <li>
+      <div class="when">{{ s.arrival|date:'D M j' }}</div>
+      <div><div class="port">{{ s.port }}</div><div class="text-[14px] text-ink-muted">{{ s.city }}, {{ s.country }} · port of call {{ forloop.counter }}</div></div>
+      <div class="when col-start-2 sm:col-start-3 sm:text-right">Arrives {{ s.arrival|date:'g:i a' }}, departs {{ s.departure|date:'g:i a' }}</div>
+    </li>
+    {% endfor %}
+    <li>
+      <div class="when">{{ trip.ends|date:'D M j' }}</div>
+      <div><div class="port">{{ trip.arrival_port }}</div><div class="text-[14px] text-ink-muted">{{ trip.arrival_city }}, {{ trip.arrival_country }}</div></div>
+      <div class="when col-start-2 sm:col-start-3 sm:text-right">Arrives {{ trip.ends|date:'g:i a' }}</div>
+    </li>
+  </ol>
+</section>
 
-<h2>Staterooms and rates</h2>
-<p class="muted">Rates are USD per fare-paying passenger per night. Children under 5 stay free and do not use a bed.</p>
-<div class="table-wrap"><table><thead><tr><th>Room</th><th>Type</th><th>Location</th><th>Sq ft</th><th>Beds</th><th>Baths</th><th>Balconies</th><th>Rate</th><th>Status</th></tr></thead><tbody>
-{% for r in rooms %}<tr class="{% if not r.available %}taken{% endif %}"><td>{{ r.number }}</td><td>{{ r.type_name }}</td><td>{{ r.location }}</td><td>{{ r.sqft }}</td><td>{{ r.beds }}</td><td>{{ r.bathrooms }}</td><td>{{ r.balconies }}</td><td>${{ r.rate }}</td><td>{% if r.available %}Available{% else %}Booked{% endif %}</td></tr>
-{% empty %}<tr><td colspan="9">No staterooms have been priced for this trip yet.</td></tr>{% endfor %}</tbody></table></div>
+<section class="wrap pt-12" aria-labelledby="rooms-h">
+  <h2 id="rooms-h">Staterooms and rates</h2>
+  <p class="mt-2 max-w-[70ch] text-[15px] text-ink-muted">Rates are USD per fare-paying passenger per night on this sailing. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free. Beds count guests aged {{ BED_MIN_AGE }} and up.</p>
+  {% for g in room_groups %}
+  <div class="mt-6">
+    <h3>{{ g.type_name }}</h3>
+    <p class="tnum text-[14px] text-ink-muted">{{ g.sqft }} sq ft · {{ g.beds }} bed{{ g.beds|pluralize }} · {{ g.bathrooms|floatformat:'-1' }} bath{{ g.bathrooms|pluralize }} · {{ g.balconies }} balcon{{ g.balconies|pluralize:'y,ies' }} · {{ g.free }} of {{ g.rooms|length }} available</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="{{ g.type_name }} rooms"><table class="tt compact mt-2 max-w-[640px]">
+      <thead><tr><th scope="col">Room</th><th scope="col">Location</th><th scope="col" class="num">Rate per person per night</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for r in g.rooms %}
+      <tr{% if not r.available %} class="dim"{% endif %}><td class="tnum">{{ r.number }}</td><td>{{ r.location }}</td><td class="num">${{ r.rate|floatformat:2 }}</td><td>{% if r.available %}Available{% else %}Booked{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  {% empty %}
+  <p class="notice mt-4 max-w-[60ch]">No staterooms have been priced for this sailing yet, so it cannot be booked. Staff add rates under Trip room rates.</p>
+  {% endfor %}
+</section>
 
-<div class="two-col">
-<section><h2>Dining on board</h2>
-<div class="table-wrap"><table><thead><tr><th>Restaurant</th><th>Meals</th><th>Hours</th><th>Floor</th><th>Specialty pkg</th></tr></thead><tbody>
-{% for r in restaurants %}<tr><td>{{ r.name }}</td><td>{{ r.meals|default:'–' }}</td><td>{{ r.opens }}–{{ r.closes }}</td><td>{{ r.floor }}</td><td>{% if r.specialty == 'Y' %}Yes{% else %}No{% endif %}</td></tr>
-{% empty %}<tr><td colspan="5">No restaurants linked to this trip.</td></tr>{% endfor %}</tbody></table></div></section>
-<section><h2>Activities (free)</h2>
-<div class="table-wrap"><table><thead><tr><th>Activity</th><th>Units</th><th>Floors</th><th>Min age</th></tr></thead><tbody>
-{% for a in activities %}<tr><td>{{ a.name }}</td><td>{{ a.units }}</td><td>{{ a.floors|default:'–' }}</td><td>{{ a.min_age|default:'none' }}</td></tr>
-{% empty %}<tr><td colspan="4">No activities linked to this trip.</td></tr>{% endfor %}</tbody></table></div></section>
-</div>
+<section class="wrap grid gap-10 pt-12 lg:grid-cols-2">
+  <div aria-labelledby="dining-h">
+    <h2 id="dining-h" class="mb-3">Dining on board</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Dining table"><table class="tt compact">
+      <thead><tr><th scope="col">Restaurant</th><th scope="col">Meals</th><th scope="col">Hours</th><th scope="col" class="num">Floor</th><th scope="col">Specialty package</th></tr></thead>
+      <tbody>
+      {% for r in restaurants %}<tr><td>{{ r.name }}</td><td>{{ r.meals|default:'not listed' }}</td><td class="tnum whitespace-nowrap">{{ r.opens|time:'g:i a' }} to {{ r.closes|time:'g:i a' }}</td><td class="num">{{ r.floor }}</td><td>{% if r.specialty == 'Y' %}Included{% else %}Not included{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-ink-muted">No restaurants are linked to this sailing.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  <div aria-labelledby="activities-h">
+    <h2 id="activities-h" class="mb-3">Activities, free of charge</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Activities table"><table class="tt compact">
+      <thead><tr><th scope="col">Activity</th><th scope="col" class="num">Units</th><th scope="col">Floors</th><th scope="col" class="num">Minimum age</th></tr></thead>
+      <tbody>
+      {% for a in activities %}<tr><td>{{ a.name }}</td><td class="num">{{ a.units }}</td><td class="tnum">{{ a.floors|default:'not listed' }}</td><td class="num">{% if a.min_age %}{{ a.min_age }}{% else %}none{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-ink-muted">No activities are linked to this sailing.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</section>
 
-<h2>Packages available for the whole trip</h2>
-<div class="table-wrap"><table><thead><tr><th>Package</th><th>Price</th><th>Basis</th><th>Minimum age</th></tr></thead><tbody>
-{% for p in packages %}<tr><td>{{ p.name }}</td><td>${{ p.price }}</td><td>{% if p.basis == 'PER_NIGHT' %}per person per night{% else %}per person for the trip{% endif %}</td><td>{{ p.min_age }}+</td></tr>{% endfor %}
-</tbody></table></div>
+<section class="wrap pt-12" aria-labelledby="packages-h">
+  <h2 id="packages-h">Packages</h2>
+  <p class="mt-2 max-w-[70ch] text-[15px] text-ink-muted">Packages are optional, bought per passenger for the whole sailing after booking. The price is copied to the booking at purchase time.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact mt-3 max-w-[760px]">
+    <thead><tr><th scope="col">Package</th><th scope="col" class="num">Price (USD)</th><th scope="col">Basis</th><th scope="col" class="num">Minimum age at departure</th></tr></thead>
+    <tbody>
+    {% for p in packages %}<tr><td>{{ p.name }}</td><td class="num">${{ p.price|floatformat:2 }}</td><td>{% if p.basis == 'PER_NIGHT' %}per person per night{% else %}per person for the trip{% endif %}</td><td class="num">{{ p.min_age }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-ink-muted">No packages are on sale.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 {% endblock %}

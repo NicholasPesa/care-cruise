@@ -9,7 +9,26 @@ from . import forms, repository, services
 
 
 def home(request):
-    return render(request, "cruise/home.html", {"trips": repository.list_trips(upcoming_only=True)[:3]})
+    """Timetable home page: the next departure leads, the other upcoming sailings follow."""
+    upcoming = repository.list_trips(upcoming_only=True)
+    return render(request, "cruise/home.html", {"lead": upcoming[0] if upcoming else None, "others": upcoming[1:9]})
+
+
+def room_groups(rooms, selected=()):
+    """Group a trip's priced rooms by stateroom type for scanning; flags selected/booked rooms."""
+    selected = {int(s) for s in selected}
+    groups, index = [], {}
+    for r in rooms:
+        number = int(r["number"])
+        room = {**r, "number": number, "selected": number in selected, "available": bool(r["available"])}
+        key = r["type_name"]
+        if key not in index:
+            index[key] = {"type_name": key, "sqft": r["sqft"], "beds": int(r["beds"]), "bathrooms": r["bathrooms"],
+                          "balconies": r["balconies"], "rooms": [], "free": 0}
+            groups.append(index[key])
+        index[key]["rooms"].append(room)
+        index[key]["free"] += 1 if room["available"] else 0
+    return groups
 
 
 def trips(request):
@@ -22,9 +41,11 @@ def trip_detail(request, trip_id):
     trip = repository.get_trip(trip_id)
     if trip is None:
         raise Http404("Trip not found.")
+    rooms = repository.trip_rooms(trip_id)
     return render(request, "cruise/trip_detail.html", {
         "trip": trip, "stops": repository.itinerary(trip_id), "restaurants": repository.trip_restaurants(trip_id),
-        "activities": repository.trip_activities(trip_id), "rooms": repository.trip_rooms(trip_id), "packages": repository.packages()})
+        "activities": repository.trip_activities(trip_id), "rooms": rooms, "room_groups": room_groups(rooms),
+        "packages": repository.packages()})
 
 
 def catalog(request):
@@ -60,7 +81,9 @@ def book_trip(request, trip_id):
         else:
             messages.success(request, "Booking already recorded." if replayed else f"Booking created: trip {t}, group {g}.")
             return redirect("booking_detail", trip_id=t, group_number=g)
+    selected = [v for v in (form["rooms"].value() or []) if str(v).isdigit()] if form.is_bound else []
     return render(request, "cruise/book.html", {"trip": trip, "form": form, "formset": formset, "available": available,
+                                                "room_groups": room_groups(rooms, selected),
                                                 "fare_min_age": services.settings.CARE_FARE_MIN_AGE})
 
 
@@ -122,7 +145,10 @@ def passenger_form(request, trip_id, group_number, passenger_id=None):
             return redirect("booking_detail", trip_id=trip_id, group_number=group_number)
         except services.ServiceError as exc:
             _service_error(request, exc)
-    return render(request, "cruise/passenger_form.html", {"form": form, "trip_id": trip_id, "group_number": group_number, "editing": passenger_id is not None})
+    locked = bool(repository.group_payments(trip_id, group_number))
+    return render(request, "cruise/passenger_form.html", {"form": form, "trip_id": trip_id, "group_number": group_number,
+                                                          "editing": passenger_id is not None, "locked": locked,
+                                                          "trip": repository.get_trip(trip_id)})
 
 
 def _action(request, trip_id, group_number, call, success):

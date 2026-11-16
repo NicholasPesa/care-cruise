@@ -1,43 +1,73 @@
-{% extends 'base.html' %}{% block title %}Book trip {{ trip.trip_id }} · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% block title %}Book sailing {{ trip.trip_id }}, CARE Cruise{% endblock %}
 {% block content %}
-<p class="eyebrow">TRIP {{ trip.trip_id }} · {{ trip.starts|date:'M j, Y' }} · {{ trip.nights }} night{{ trip.nights|pluralize }}</p>
-<h1>Book {{ trip.departure_port }} → {{ trip.arrival_port }}</h1>
-<p class="muted">Pick the staterooms for your group, then add every passenger and the room they will sleep in. Guests aged 5+ use a bed and pay the room rate; children under {{ fare_min_age }} travel free. Everything is saved in one transaction.</p>
-<form method="post" class="booking" novalidate>{% csrf_token %}
-{{ form.request_id }}
-{% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-<fieldset><legend>1. Group</legend>
-<p><label for="{{ form.group_type.id_for_label }}">Group type</label>{{ form.group_type }}{{ form.group_type.errors }}</p>
-</fieldset>
-<fieldset><legend>2. Staterooms</legend>
-{{ form.rooms.errors }}
-<div class="room-choices">{{ form.rooms }}</div>
-</fieldset>
-<fieldset><legend>3. Passengers</legend>
-{{ formset.management_form }}
-{% if formset.non_form_errors %}<ul class="errorlist">{% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-<div id="passengers">
-{% for f in formset %}
-<div class="passenger-card"><h3>Passenger <span class="n">{{ forloop.counter }}</span></h3>
-<div class="grid">{% for field in f %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</p>{% endfor %}</div></div>
-{% endfor %}
-</div>
-<template id="passenger-template"><div class="passenger-card"><h3>Passenger <span class="n">__N__</span></h3><div class="grid">{% for field in formset.empty_form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</p>{% endfor %}</div></div></template>
-<p><button type="button" class="secondary" id="add-passenger">Add another passenger</button></p>
-</fieldset>
-<p><button>Create booking</button> <a href="{% url 'trip_detail' trip.trip_id %}">Cancel</a></p>
-</form>
-<script>
-(function () {
-  var add = document.getElementById('add-passenger'), total = document.getElementById('id_p-TOTAL_FORMS');
-  var max = parseInt(document.getElementById('id_p-MAX_NUM_FORMS').value, 10);
-  add.addEventListener('click', function () {
-    var n = parseInt(total.value, 10);
-    if (n >= max) { add.disabled = true; return; }
-    var html = document.getElementById('passenger-template').innerHTML.replace(/__prefix__/g, n).replace(/__N__/g, n + 1);
-    document.getElementById('passengers').insertAdjacentHTML('beforeend', html);
-    total.value = n + 1;
-  });
-})();
-</script>
+<section class="wrap pt-8 sm:pt-12">
+  <p class="label">Sailing {{ trip.trip_id }} · {{ trip.starts|date:'D M j, Y' }} · {{ trip.nights }} night{{ trip.nights|pluralize }}</p>
+  <h1 class="route mt-1">Book {{ trip.departure_port }} <span class="text-ink-muted">to</span> {{ trip.arrival_port }}</h1>
+  <p class="mt-3 max-w-[70ch] text-ink-muted">Choose the staterooms for your group, then add every passenger and the room they will sleep in. The booking is saved in one transaction: if any part fails, nothing is saved and your entries stay on this page.</p>
+
+  <form method="post" class="mt-8 max-w-[960px]" novalidate id="booking-form">
+    {% csrf_token %}
+    {{ form.request_id }}
+    {% if form.non_field_errors or formset.non_form_errors %}
+    <div class="errorlist nonfield" role="alert">
+      {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+      {% for e in formset.non_form_errors %}<p>{{ e }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="step">
+      <h2 class="step-title"><span class="step-num">1</span>Group</h2>
+      <div class="field max-w-xs">
+        <label for="{{ form.group_type.id_for_label }}">Group type</label>
+        {{ form.group_type }}
+        <span class="hint">How the people on this booking travel together.</span>
+        {{ form.group_type.errors }}
+      </div>
+    </div>
+
+    <div class="step">
+      <h2 class="step-title"><span class="step-num">2</span>Staterooms</h2>
+      <p class="max-w-[70ch] text-[15px] text-ink-muted">Rates are USD per fare-paying passenger per night. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free. Beds count guests aged {{ BED_MIN_AGE }} and up, so pick rooms with enough beds for your group.</p>
+      <fieldset class="m-0 mt-3 border-0 p-0" aria-describedby="room-summary">
+        <legend class="field-label">Select one or more staterooms</legend>
+        {% if form.rooms.errors %}<div class="errorlist" role="alert">{% for e in form.rooms.errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+        {% for g in room_groups %}
+        <div class="mt-4 border-t border-rule pt-3">
+          <h3 class="text-[1.05rem]">{{ g.type_name }} <span class="tnum text-[14px] text-ink-muted">· {{ g.beds }} bed{{ g.beds|pluralize }} · {{ g.sqft }} sq ft · {{ g.free }} of {{ g.rooms|length }} available</span></h3>
+          <div class="grid gap-x-8 sm:grid-cols-2">
+          {% for r in g.rooms %}
+            <div class="check">
+              <input type="checkbox" id="room-{{ r.number }}" name="rooms" value="{{ r.number }}" data-beds="{{ g.beds }}"{% if r.selected %} checked{% endif %}{% if not r.available %} disabled{% endif %}>
+              <label for="room-{{ r.number }}"><span class="tnum">Room {{ r.number }}</span> · {{ r.location }} · <span class="tnum">${{ r.rate|floatformat:2 }}</span> per person per night{% if not r.available %} · <strong>booked</strong>{% endif %}</label>
+            </div>
+          {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </fieldset>
+      <p id="room-summary" class="hint mt-4 text-ink" aria-live="polite">Every passenger must be assigned to one of the selected rooms.</p>
+    </div>
+
+    <div class="step">
+      <h2 class="step-title"><span class="step-num">3</span>Passengers</h2>
+      <p class="max-w-[70ch] text-[15px] text-ink-muted">Add everyone travelling, up to {{ MAX_PASSENGERS }} per booking, including children. Each passenger is assigned to one of the staterooms selected above.</p>
+      {{ formset.management_form }}
+      <div id="passengers" class="mt-4">
+      {% for f in formset %}
+        <div class="passenger">
+          <h3>Passenger <span class="n tnum">{{ forloop.counter }}</span></h3>
+          {% include 'cruise/_passenger_fields.html' with f=f book_mode=True %}
+        </div>
+      {% endfor %}
+      </div>
+      <template id="passenger-template"><div class="passenger"><h3>Passenger <span class="n tnum">__N__</span></h3>{% with f=formset.empty_form %}{% include 'cruise/_passenger_fields.html' with f=f book_mode=True %}{% endwith %}</div></template>
+      <button type="button" class="btn" id="add-passenger">Add another passenger</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 border-t border-ink pt-5">
+      <button type="submit" class="btn btn-primary">Create booking</button>
+      <a href="{% url 'trip_detail' trip.trip_id %}">Cancel and return to the sailing</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

@@ -1,4 +1,11 @@
-<nav class="subnav" aria-label="Staff sections">
-<a href="{% url 'staff' %}">Overview</a><a href="{% url 'staff_bookings' %}">Bookings</a><a href="{% url 'staff_payments' %}">Payment ledger</a><a href="{% url 'reports' %}">Reports</a>
-{% for t in tables %}<a href="{% url 'table_list' t.key %}">{{ t.label }}</a>{% endfor %}
+<nav class="mt-5" aria-label="Staff sections">
+  <ul class="subnav m-0 list-none p-0">
+    {% for label, href in sections %}<li><a href="{{ href }}"{% if path == href or href != '/staff/' and path|slice:href|length == href %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+  </ul>
+  <details class="mt-2 text-[15px]"{% if '/staff/catalog/' in path %} open{% endif %}>
+    <summary class="cursor-pointer py-1 text-ink-muted">Catalog tables ({{ tables|length }})</summary>
+    <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 pt-1">
+      {% for label, href in tables %}<li><a href="{{ href }}" class="py-1 no-underline hover:underline"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+    </ul>
+  </details>
 </nav>

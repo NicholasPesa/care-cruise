@@ -1,0 +1,13 @@
+{# One passenger's fields. Django renders the widgets (names, ids, aria-invalid, aria-describedby). #}
+<div class="fields">
+{% for field in f %}
+  <div class="field{% if field.name == 'street' %} sm:col-span-2 lg:col-span-1{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-ink-muted">(optional)</span>{% endif %}</label>
+    {{ field }}
+    {% if field.name == 'birth_date' %}<span class="hint">Age at departure sets the fare: guests aged {{ FARE_MIN_AGE }} and up pay the room rate and those aged {{ BED_MIN_AGE }} and up use a bed.</span>
+    {% elif field.name == 'stateroom_number' %}<span class="hint">{% if book_mode %}One of the staterooms chosen in step 2. A room cannot hold more bed users than it has beds.{% else %}One of this booking's staterooms. A room cannot hold more bed users than it has beds.{% endif %}</span>
+    {% elif field.name == 'email' %}<span class="hint">Used only for booking contact.</span>{% endif %}
+    {{ field.errors }}
+  </div>
+{% endfor %}
+</div>

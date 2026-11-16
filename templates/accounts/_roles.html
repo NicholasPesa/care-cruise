@@ -1,0 +1,8 @@
+<aside class="border-t border-ink pt-4 text-[15px] lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0" aria-labelledby="roles-h">
+  <h2 id="roles-h" class="text-[1.2rem]">Three kinds of account</h2>
+  <dl class="mt-3 space-y-4">
+    <div><dt class="font-semibold">Customer</dt><dd class="text-ink-muted">Registers directly, books sailings and sees only their own bookings. <a href="{% url 'register' %}">Create a customer account</a>.</dd></div>
+    <div><dt class="font-semibold">Employee</dt><dd class="text-ink-muted">Applies with a job title and HR employee code. The account starts as a customer and gains the Staff pages only after approval. <a href="{% url 'register_employee' %}">Request employee access</a>.</dd></div>
+    <div><dt class="font-semibold">Administrator</dt><dd class="text-ink-muted">Created by the team on the server, not through a form. Reviews employee requests under Approvals and manages accounts.</dd></div>
+  </dl>
+</aside>

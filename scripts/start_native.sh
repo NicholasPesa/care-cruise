@@ -17,6 +17,9 @@ fi
 if [ ! -f .env ]; then
   .venv/bin/python scripts/setup_native.py
 fi
+if [ ! -f static/dist/app.css ] || [ -n "$(find frontend/src templates -newer static/dist/app.css -type f 2>/dev/null | head -1)" ]; then
+  sh scripts/build_assets.sh
+fi
 .venv/bin/python manage.py check
 .venv/bin/python manage.py seed_demo
 .venv/bin/python manage.py baseline_check

@@ -1,29 +1,58 @@
-{% load static %}
-<!doctype html>
+{% load static care_extras %}<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F6F3EB">
 <title>{% block title %}CARE Cruise{% endblock %}</title>
-<link rel="stylesheet" href="{% static 'app.css' %}">
+<link rel="stylesheet" href="{% static 'dist/app.css' %}">
+<script type="module" src="{% static 'dist/app.js' %}"></script>
 </head>
-<body>
-<header><nav aria-label="Main navigation">
-  <a class="brand" href="{% url 'home' %}">CARE Cruise</a>
-  <a href="{% url 'trips' %}">Trips</a>
-  <a href="{% url 'catalog' %}">Rooms &amp; packages</a>
-  {% if user.is_authenticated %}
-    <a href="{% url 'my_bookings' %}">My bookings</a>
-    <a href="{% url 'dashboard' %}">My account</a>
-    {% if user.is_staff %}<a class="staff-link" href="{% url 'staff' %}">Staff</a>{% endif %}
-    {% if user.is_superuser %}<a class="staff-link" href="{% url 'applications' %}">Approvals</a>{% endif %}
-    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="text-button">Log out ({{ user.email }})</button></form>
-  {% else %}
-    <a href="{% url 'login' %}">Log in</a><a class="button small" href="{% url 'register' %}">Create account</a>
-  {% endif %}
-</nav></header>
-<main>
-{% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+<body class="flex min-h-screen flex-col">
+<a class="skip" href="#main">Skip to content</a>
+<header class="border-b border-ink bg-paper">
+  <div class="wrap flex min-h-16 items-center justify-between gap-6 py-2">
+    <a class="route text-[22px] leading-none no-underline" href="{% url 'home' %}">CARE Cruise</a>
+    <nav class="site-nav hidden items-center gap-6 text-[15px] md:flex" aria-label="Main navigation">
+      <a href="{% url 'trips' %}" {% if request.path == '/trips/' %}aria-current="page"{% endif %}>Trips</a>
+      <a href="{% url 'catalog' %}" {% if request.path == '/catalog/' %}aria-current="page"{% endif %}>Rooms and packages</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'my_bookings' %}" {% if request.path == '/my-bookings/' %}aria-current="page"{% endif %}>My bookings</a>
+        <a href="{% url 'dashboard' %}" {% if request.path == '/dashboard/' %}aria-current="page"{% endif %}>My account</a>
+        {% if user.is_staff %}<a href="{% url 'staff' %}" {% if request.path|slice:':7' == '/staff/' %}aria-current="page"{% endif %}>Staff</a>{% endif %}
+        {% if user.is_superuser %}<a href="{% url 'applications' %}" {% if request.path == '/accounts/applications/' %}aria-current="page"{% endif %}>Approvals</a>{% endif %}
+        <form action="{% url 'logout' %}" method="post" class="m-0">{% csrf_token %}<button class="btn btn-sm" type="submit">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a class="btn btn-sm btn-primary" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+    </nav>
+    <div class="md:hidden" data-island="mobile-nav" data-props-id="mobile-nav-props">
+      <a class="btn btn-sm" href="{% url 'trips' %}">Trips</a>
+    </div>
+    {% nav_props %}
+  </div>
+</header>
+<main id="main" class="flex-1 pb-16" tabindex="-1">
+{% if messages %}
+<div class="wrap pt-5">
+  <ul class="m-0 list-none space-y-2 p-0">
+  {% for m in messages %}
+    <li class="notice {% if 'error' in m.tags %}notice-error{% elif 'success' in m.tags %}notice-ok{% endif %}" role="{% if 'error' in m.tags %}alert{% else %}status{% endif %}">
+      <strong>{% if 'error' in m.tags %}Not saved:{% elif 'success' in m.tags %}Done:{% else %}Note:{% endif %}</strong> {{ m }}
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
 {% block content %}{% endblock %}
 </main>
-<footer>CARE Cruise · CS-GY 6083 Part II course project · Payments are simulated; no real charges occur. · Demonstration data is synthetic.</footer>
-</body></html>
+<footer class="border-t border-rule">
+  <div class="wrap flex flex-wrap gap-x-6 gap-y-1 py-5 text-[13px] text-ink-muted">
+    <span>CARE Cruise, CS-GY 6083 Part II course project.</span>
+    <span>Payments are simulated. No card is charged.</span>
+    <span>Demonstration data is synthetic.</span>
+  </div>
+</footer>
+</body>
+</html>

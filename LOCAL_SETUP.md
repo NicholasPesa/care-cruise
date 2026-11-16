@@ -42,7 +42,7 @@ These credentials are for the synthetic local demo.
 
 | Layer | Files | Responsibility |
 | --- | --- | --- |
-| Browser pages | `templates/`, `static/app.css` | Django renders HTML forms and tables. The browser displays the pages and posts entries back to Django. |
+| Browser pages | `templates/`, `frontend/`, `static/dist/` | Django renders HTML forms and tables. The browser displays the pages and posts entries back to Django. |
 | Routing and accounts | `config/urls.py`, `accounts/` | URLs select a view. Django manages email login, password hashes, sessions, roles, and employee applications. |
 | Cruise workflows | `cruise/views.py`, `forms.py`, `services.py` inside `cruise/` | Views validate submissions and call services. Services check ownership, availability, capacity, age eligibility, prices, and the unpaid balance. |
 | Data access and staff tools | `cruise/repository.py`, `catalog.py`, `staff_views.py`, `reports.py` inside `cruise/` | Parameterized SQL reads and writes the cruise tables. Staff pages manage catalog records and run six business queries. |
@@ -73,3 +73,7 @@ sh scripts/start_native.sh
 ```
 
 The script creates a virtual environment, installs the Python dependencies, and prompts for a local MySQL administrator on first setup. It generates a private application configuration, applies migrations, loads the demo data, and starts Django. The native installer requires an available `NTN_CARE_PART2` schema name and `care_part2` account name for a fresh setup. If an existing CARE installation already owns them, use the isolated Docker setup for this copy. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) when the server starts.
+
+## Building the redesigned frontend
+
+The timetable design lives in Django templates and frontend/. The frontend uses Vite, React, Tailwind and shadcn/ui for mobile navigation and confirmation dialogs. Fonts are bundled locally. Run sh scripts/build_assets.sh after changing frontend/ or templates/. The native start script builds missing or outdated assets, and both Dockerfiles compile them in a Node stage. Vercel collects hashed CSS, JavaScript and fonts for WhiteNoise during the image build.

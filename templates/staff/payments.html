@@ -1,8 +1,17 @@
-{% extends 'base.html' %}{% block title %}Payment ledger · Staff · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% load care_extras %}{% block title %}Payment ledger, staff, CARE Cruise{% endblock %}
 {% block content %}
-<h1>Simulated payment ledger</h1>
-<p class="muted">Append-only. Payments are recorded from the booking page; this ledger is read-only.</p>
-<div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Method</th><th>Trip</th><th>Group</th><th>Recorded by</th><th></th></tr></thead><tbody>
-{% for p in payments %}<tr><td>#{{ p.id }}</td><td>{{ p.paid_on|date:'Y-m-d' }}</td><td>${{ p.amount }}</td><td>{{ p.method }}</td><td>{{ p.trip_id }}</td><td>{{ p.group_number }}</td><td>{{ p.recorded_by|default:'–' }}</td><td><a href="{% url 'booking_detail' p.trip_id p.group_number %}">Booking</a></td></tr>
-{% empty %}<tr><td colspan="8">No payments yet.</td></tr>{% endfor %}</tbody></table></div>
+<section class="wrap pt-8 sm:pt-12">
+  <h1>Payment ledger, simulated</h1>
+  <p class="mt-2 max-w-[70ch] text-ink-muted">Append-only. Payments are recorded from a booking page; this ledger is read-only and lists the newest {{ payments|length }} entr{{ payments|length|pluralize:'y,ies' }}. Amounts are USD and no real money moved.</p>
+  {% staff_nav %}
+  <div class="table-wrap mt-6" tabindex="0" role="region" aria-label="Payment ledger">
+  <table class="tt compact">
+    <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col" class="num">Amount (USD)</th><th scope="col">Method</th><th scope="col" class="num">Sailing</th><th scope="col" class="num">Group</th><th scope="col">Recorded by</th><th scope="col"><span class="sr-only">Booking</span></th></tr></thead>
+    <tbody>
+    {% for p in payments %}<tr><td class="tnum">#{{ p.id }}</td><td class="tnum whitespace-nowrap">{{ p.paid_on|date:'M j, Y' }}</td><td class="num">${{ p.amount|floatformat:2 }}</td><td>{{ p.method }}</td><td class="num">{{ p.trip_id }}</td><td class="num">{{ p.group_number }}</td><td>{{ p.recorded_by|default:'not recorded' }}</td><td class="actions"><a href="{% url 'booking_detail' p.trip_id p.group_number %}">Open booking</a></td></tr>
+    {% empty %}<tr><td colspan="8" class="py-6 text-ink-muted">No payments yet. A payment appears here as soon as a customer or employee records one on a booking.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
 {% endblock %}

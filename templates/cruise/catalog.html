@@ -1,12 +1,31 @@
-{% extends 'base.html' %}{% block title %}Rooms and packages · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% block title %}Rooms and packages, CARE Cruise{% endblock %}
 {% block content %}
-<h1>Staterooms and packages</h1>
-<h2>Stateroom types</h2>
-<p class="muted">Beds count guests aged 5 and up; children under 5 stay free. Per-night prices rise by location: Forward, Aft, Left, Right. Trip-specific rates are shown on each trip page.</p>
-<div class="table-wrap"><table><thead><tr><th>Type</th><th>Size (sq ft)</th><th>Beds</th><th>Bathrooms</th><th>Balconies</th><th>Rooms on ship</th></tr></thead><tbody>
-{% for t in types %}<tr><td>{{ t.name }}</td><td>{{ t.sqft }}</td><td>{{ t.beds }}</td><td>{{ t.bathrooms }}</td><td>{{ t.balconies }}</td><td>{{ t.rooms }}</td></tr>{% endfor %}</tbody></table></div>
-<h2>Packages</h2>
-<p class="muted">Packages are bought per passenger for the whole trip and cannot be bought for part of a trip. Prices are copied to the booking at purchase time.</p>
-<div class="table-wrap"><table><thead><tr><th>Package</th><th>Price</th><th>Basis</th><th>Minimum age at departure</th></tr></thead><tbody>
-{% for p in packages %}<tr><td>{{ p.name }}</td><td>${{ p.price }}</td><td>{% if p.basis == 'PER_NIGHT' %}per person per night{% else %}per person for the trip{% endif %}</td><td>{{ p.min_age }}+</td></tr>{% endfor %}</tbody></table></div>
+<section class="wrap pt-8 sm:pt-12">
+  <h1>Staterooms and packages</h1>
+  <p class="mt-3 max-w-[70ch] text-ink-muted">What every sailing offers. Nightly rates differ by sailing and are listed on each sailing's page; within a type they rise by location: Forward, Aft, Left, Right.</p>
+</section>
+<section class="wrap pt-10">
+  <h2 class="mb-1">Stateroom types</h2>
+  <p class="mb-3 text-[15px] text-ink-muted">Beds count guests aged {{ BED_MIN_AGE }} and up. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Stateroom types">
+  <table class="tt stack">
+    <thead><tr><th scope="col">Type</th><th scope="col" class="num">Size (sq ft)</th><th scope="col" class="num">Beds</th><th scope="col" class="num">Bathrooms</th><th scope="col" class="num">Balconies</th><th scope="col" class="num">Rooms on ship</th></tr></thead>
+    <tbody>
+    {% for t in types %}<tr><td class="lead route" data-label="Type">{{ t.name }}</td><td class="num" data-label="Size">{{ t.sqft }} sq ft</td><td class="num" data-label="Beds">{{ t.beds }}</td><td class="num" data-label="Bathrooms">{{ t.bathrooms|floatformat:'-1' }}</td><td class="num" data-label="Balconies">{{ t.balconies }}</td><td class="num" data-label="Rooms on ship">{{ t.rooms }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-ink-muted">No stateroom types are defined yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="wrap pt-10">
+  <h2 class="mb-1">Packages</h2>
+  <p class="mb-3 text-[15px] text-ink-muted">Bought per passenger for the whole sailing, never for part of it. The price is copied to the booking at purchase time.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact max-w-[760px]">
+    <thead><tr><th scope="col">Package</th><th scope="col" class="num">Price (USD)</th><th scope="col">Basis</th><th scope="col" class="num">Minimum age at departure</th></tr></thead>
+    <tbody>
+    {% for p in packages %}<tr><td>{{ p.name }}</td><td class="num">${{ p.price|floatformat:2 }}</td><td>{% if p.basis == 'PER_NIGHT' %}per person per night{% else %}per person for the trip{% endif %}</td><td class="num">{{ p.min_age }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-ink-muted">No packages are on sale.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 {% endblock %}

@@ -1,12 +1,32 @@
-{% extends 'base.html' %}{% block title %}{{ report.title }} · CARE Cruise{% endblock %}
+{% extends 'base.html' %}{% load care_extras %}{% block title %}{{ report.title }}, report, CARE Cruise{% endblock %}
 {% block content %}
-<p class="eyebrow">{{ report.key|upper }} · {{ report.construct }}</p>
-<h1>{{ report.title }}</h1>
-<p class="intro"><strong>Business question:</strong> {{ report.question }}</p>
-<nav class="subnav">{% for key, r in all.items %}<a href="{% url 'report' key %}" {% if key == report.key %}class="active"{% endif %}>{{ key|upper }}</a>{% endfor %} <a href="{% url 'api_report' report.key %}">JSON</a></nav>
-<h2>Result ({{ report.rows|length }} row{{ report.rows|length|pluralize }})</h2>
-<div class="table-wrap"><table><thead><tr>{% for c in report.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
-{% for row in report.rows %}<tr>{% for v in row %}<td>{{ v|default_if_none:'NULL' }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ report.columns|length }}">No rows.</td></tr>{% endfor %}</tbody></table></div>
-<h2>SQL</h2>
-<pre class="sql">{{ report.sql }}</pre>
+<section class="wrap pt-8 sm:pt-12">
+  <p class="label">Report {{ report.key|upper }} · {{ report.construct }}</p>
+  <h1 class="mt-1">{{ report.title }}</h1>
+  <p class="mt-3 max-w-[70ch] text-[17px]">{{ report.question }}</p>
+  <nav class="mt-5" aria-label="Reports">
+    <ul class="subnav m-0 list-none p-0">
+      {% for key, r in all.items %}<li><a href="{% url 'report' key %}"{% if key == report.key %} aria-current="page"{% endif %} title="{{ r.title }}">{{ key|upper }}</a></li>{% endfor %}
+      <li><a href="{% url 'reports' %}">All reports</a></li>
+      <li><a href="{% url 'api_report' report.key %}">JSON</a></li>
+    </ul>
+  </nav>
+</section>
+<section class="wrap pt-8" aria-labelledby="result-h">
+  <h2 id="result-h" class="mb-2">Result</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Report result">
+  <table class="tt compact">
+    <caption>{{ report.rows|length }} row{{ report.rows|length|pluralize }}. Columns ending in (USD) are dollar amounts; (%) is a share of passengers.</caption>
+    <thead><tr>{% for c in report.columns %}<th scope="col">{{ c|colname }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in report.rows %}<tr>{% for v in row %}<td class="tnum">{{ v|default_if_none:'NULL' }}</td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="{{ report.columns|length }}" class="py-6 text-ink-muted">No rows. The query ran, but no data matches this question yet; create bookings, packages or payments and run it again.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="wrap pt-10" aria-labelledby="sql-h">
+  <h2 id="sql-h" class="mb-2">SQL</h2>
+  <pre class="overflow-x-auto rounded-md border border-rule bg-paper-deep p-4 text-[13px] leading-relaxed" tabindex="0"><code>{{ report.sql }}</code></pre>
+</section>
 {% endblock %}
