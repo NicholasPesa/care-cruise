@@ -1,21 +1,21 @@
 # CARE Cruise · Part II
 
-CARE is a cruise booking website built for Principles of Database Systems. Customers choose a sailing, reserve rooms for a group, add passenger packages, and record simulated payments. Employees maintain the cruise catalog and run six SQL reports. Each teammate can run a separate copy on their own computer and open it in a browser.
+This guide runs CARE with an isolated local MySQL database. See [README.md](README.md) for the project overview, [docs/WORKFLOWS.md](docs/WORKFLOWS.md) for the application logic, and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for cloud configuration.
 
 ## Start the website
 
 **Prerequisite:** Install and open Docker Desktop with Docker Compose on Mac or Windows, or use Docker Engine with the Compose plugin on Linux. The first build needs internet access to download the images and Python dependencies.
 
-1. Extract the ZIP. Open a terminal in the **CARE_Cruise** folder containing `compose.yaml`. On Windows, PowerShell works.
+1. Open a terminal in the repository root containing `compose.yaml`. If using a ZIP, extract it first. On Windows, PowerShell works.
 2. Run the following command. Leave this terminal open during the demo.
 
    ```sh
    docker compose up --build
    ```
 
-3. When the web log says **Starting development server**, open [http://127.0.0.1:8000](http://127.0.0.1:8000). Select **Trips**. A fresh setup includes 12 synthetic sailings, with eight upcoming at the time the database is seeded.
+3. When the web log says **Starting development server**, open [http://127.0.0.1:8000](http://127.0.0.1:8000). Select **Trips**. A fresh setup includes synthetic sailings with upcoming departures relative to the seed date.
 
-Compose starts MySQL 8.4, waits for it to accept queries, and starts Django. Django applies the schema migrations, creates the demo accounts, populates an empty catalog, and checks the 18 original tables. Each computer stores its own reservations in a local Docker volume. Teammates do not need a separate Python or MySQL installation for this path.
+Compose starts MySQL 8.4, waits for it to accept queries, and starts Django. Django applies the schema migrations, creates the demo accounts, populates an empty catalog, and checks the 18 original tables. Each computer stores its own reservations in a local Docker volume. This path does not require a separate Python or MySQL installation.
 
 **Stop and resume.** Press Ctrl+C to stop. In the same folder, run `docker compose up` to resume. To remove the containers while keeping the database, run `docker compose down`. The `-v` option deletes your local demo database. You may need to sign in again after restarting.
 
@@ -23,7 +23,7 @@ Compose starts MySQL 8.4, waits for it to accept queries, and starts Django. Dja
 
 ## Sign in and try the workflows
 
-These credentials are for the synthetic local demo.
+These are public, synthetic local demo credentials. The Compose database password is also a local fixture, not a cloud credential. Do not use these values for deployed accounts or a shared database. The public deployment's `seed_cloud_catalog` command does not create these accounts.
 
 | Role | Email | Password | Where to start |
 | --- | --- | --- | --- |
@@ -76,4 +76,4 @@ The script creates a virtual environment, installs the Python dependencies, and 
 
 ## Building the redesigned frontend
 
-The timetable design lives in Django templates and frontend/. The frontend uses Vite, React, Tailwind and shadcn/ui for mobile navigation and confirmation dialogs. Fonts are bundled locally. Run sh scripts/build_assets.sh after changing frontend/ or templates/. The native start script builds missing or outdated assets, and both Dockerfiles compile them in a Node stage. Vercel collects hashed CSS, JavaScript and fonts for WhiteNoise during the image build.
+The timetable design lives in Django templates and `frontend/`. The frontend uses Vite, React, Tailwind and shadcn/ui for mobile navigation and confirmation dialogs. Fonts are bundled locally. With Node.js 20 or newer installed, run `sh scripts/build_assets.sh` after changing `frontend/` or `templates/`. The native start script builds missing or outdated assets, and both Dockerfiles compile them in a Node stage. The deployment image collects hashed CSS, JavaScript and fonts for WhiteNoise during the build.

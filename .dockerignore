@@ -6,6 +6,16 @@
 .git
 *.zip
 *.log
+*.key
+*.pem
+!certs/mysql-ca.pem
+*.p12
+*.pfx
+*.sqlite3
+*.sqlite3-journal
+*.dump
+*.sql.gz
+backups/
 .DS_Store
 
 .vercel/
