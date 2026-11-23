@@ -2,6 +2,12 @@
 
 CARE is a cruise booking application for Principles of Database Systems, Part II. Customers browse sailings, reserve staterooms, manage passengers, select packages, and record simulated payments. Staff maintain the cruise catalog, review bookings and payments, and run six SQL reports.
 
+## Live demo
+
+Open the deployed application: **[CARE Cruise](https://care-cruise-ashy.vercel.app)**.
+
+Browse sailings and package options, or register a customer account to create and manage bookings. Employee registration requires administrator approval before staff tools become available. Payments are simulated, and submitted demo records are stored in the shared application database. Use fictional details when trying the workflows.
+
 ## Run locally
 
 With Docker and Docker Compose installed, run this command from the repository root:
