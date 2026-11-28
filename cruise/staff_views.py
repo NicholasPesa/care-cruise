@@ -43,6 +43,22 @@ def report(request, key):
 
 
 @staff_required
+def analytics(request):
+    # (key, label, description)
+    cards = [("total_revenue", "Total revenue", ""), ("total_bookings", "Total bookings", ""),
+             ("total_passengers", "Total passengers", ""),
+             ("package_adoption_percent", "Package adoption rate", "Passengers who purchased at least one package")]
+    # (key, title, description), two per row
+    charts = [
+        ("monthly_revenue", "Monthly revenue", "Collected payments (USD) by the month they were paid"),
+        ("destinations", "Revenue by destination", "Collected payments (USD) by the port where the trip ends"),
+        ("packages", "Package popularity", "Passengers who bought each package"),
+        ("trend", "Booking trend", "Bookings per month, by departure month (the schema has no booking date)"),
+    ]
+    return render(request, "staff/analytics.html", {"cards": cards, "charts": charts})
+
+
+@staff_required
 def report_index(request):
     return render(request, "staff/reports.html", {"all": reports.REPORTS})
 

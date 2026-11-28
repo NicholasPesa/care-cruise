@@ -32,6 +32,7 @@ urlpatterns = [
     path("trips/<int:trip_id>/groups/<int:group_number>/passengers/<int:passenger_id>/packages/<int:package_id>/remove/", views.remove_package, name="remove_package"),
     path("trips/<int:trip_id>/groups/<int:group_number>/pay/", views.pay, name="pay"),
     # staff
+    path("analytics/", staff_views.analytics, name="analytics"),
     path("staff/", staff_views.dashboard, name="staff"),
     path("staff/bookings/", staff_views.bookings, name="staff_bookings"),
     path("staff/payments/", staff_views.payments, name="staff_payments"),
@@ -47,6 +48,7 @@ urlpatterns = [
     path("api/v1/my-bookings/", api.my_bookings, name="api_my_bookings"),
     path("api/v1/trips/<int:trip_id>/groups/<int:group_number>/", api.booking, name="api_booking"),
     path("api/v1/trips/<int:trip_id>/groups/<int:group_number>/payments/", api.payments, name="api_payments"),
+    path("api/v1/analytics/", api.analytics_data, name="api_analytics"),
     path("api/v1/reports/<slug:key>/", api.report, name="api_report"),
     path("admin/", admin.site.urls),
 ]

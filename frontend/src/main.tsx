@@ -7,6 +7,7 @@ import type { ComponentType } from "react";
 import { MobileNav } from "@/islands/MobileNav";
 import { ConfirmSubmit } from "@/islands/ConfirmSubmit";
 import { enhancePassengerFormset } from "@/enhance/passengers";
+import { enhanceAnalytics } from "@/enhance/analytics";
 
 /* Islands: a Django template renders <div data-island="name" data-props-id="id-of-json_script">.
    Everything else on the page stays server-rendered. */
@@ -35,3 +36,4 @@ document.querySelectorAll<HTMLElement>("[data-island]").forEach((el) => {
 });
 
 enhancePassengerFormset();
+enhanceAnalytics();

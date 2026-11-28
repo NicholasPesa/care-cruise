@@ -206,3 +206,23 @@ class BookingServiceTests(TestCase):
             with self.assertRaisesMessage(services.ValidationFailed, "already sailing"):
                 services.validate_trip_window(c, 999, self.trip[1], self.trip[2], exclude_self=False)
             services.validate_trip_window(c, self.trip_id, self.trip[1], self.trip[2], exclude_self=True)
+
+    # --- passenger history (triggers + stored procedure, sql/004_passenger_history.sql)
+
+    def test_passenger_history_triggers(self):
+        from cruise import repository
+        trip_id, group, _ = self.book()
+        with connection.cursor() as c:
+            c.execute("SELECT PASSENGER_ID FROM NTN_PASSENGER WHERE TRIP_ID=%s AND GROUP_NUMBER=%s ORDER BY PASSENGER_ID", [trip_id, group])
+            adult_id, child_id = [row[0] for row in c.fetchall()]
+
+        services.update_passenger(self.alice, trip_id, group, adult_id, passenger(35, 401, first_name="Changed"))
+        services.delete_passenger(self.alice, trip_id, group, child_id)
+
+        history = repository.passenger_history(trip_id, group)   # calls the stored procedure
+        self.assertEqual(len(history), 2)
+        self.assertEqual(history[0]["action"], "DELETE")         # newest first
+        self.assertEqual(history[1]["action"], "UPDATE")
+        self.assertEqual(history[1]["old_name"], "Test Age35")   # the name before the edit was saved
+        # a normal query still works after CALL
+        self.assertEqual(self.count("NTN_PASSENGER", "TRIP_ID=%s AND GROUP_NUMBER=%s", [trip_id, group]), 1)

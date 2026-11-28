@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% block title %}Dashboard, CARE Cruise{% endblock %}
+{% block content %}
+{# charts are drawn by frontend/src/enhance/analytics.ts #}
+<section class="wrap pt-8 sm:pt-12">
+  <h1>Dashboard</h1>
+</section>
+
+<div id="analytics" data-url="{% url 'api_analytics' %}">
+  <section class="wrap pt-8" aria-label="Summary">
+    <dl class="m-0 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {% for key, label, note in cards %}
+      <div class="rounded-md border border-rule bg-white/40 px-4 py-4">
+        <dt class="label">{{ label }}</dt>
+        <dd class="tnum m-0 mt-2 font-serif text-[1.75rem] leading-none" data-card="{{ key }}">…</dd>
+        {% if note %}<dd class="m-0 mt-2 text-[13px] text-ink-muted">{{ note }}</dd>{% endif %}
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <section class="wrap grid gap-6 pt-6 md:grid-cols-2" aria-label="Charts">
+    {% for key, title, note in charts %}
+    <figure class="m-0 flex flex-col rounded-md border border-rule bg-white/40 p-5">
+      <figcaption>
+        <h2 class="text-[1.2rem]">{{ title }}</h2>
+        <p class="mt-1 text-[14px] text-ink-muted">{{ note }}</p>
+      </figcaption>
+      <div class="relative mt-auto h-[280px] pt-4">
+        <canvas id="chart-{{ key }}" role="img" aria-label="{{ title }}"></canvas>
+        <p class="absolute inset-0 m-0 grid place-items-center text-[15px] text-ink-muted" data-status="{{ key }}">Loading…</p>
+      </div>
+    </figure>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
