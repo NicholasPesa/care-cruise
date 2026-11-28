@@ -115,6 +115,7 @@ def booking_detail(request, trip_id, group_number):
     context = {
         "group": group, "trip": trip, "passengers": passengers, "rooms": repository.group_rooms(trip_id, group_number),
         "payments": repository.group_payments(trip_id, group_number), "bill": bill, "locked": bill["payment_count"] > 0,
+        "history": repository.passenger_history(trip_id, group_number),
         "payment_form": forms.PaymentForm(initial={"amount": bill["balance"] if bill["balance"] > 0 else None}),
         "package_form": forms.PackagePurchaseForm(passengers=passengers, packages=repository.packages()),
         "room_form": forms.AddRoomForm(rooms=repository.trip_rooms(trip_id)),

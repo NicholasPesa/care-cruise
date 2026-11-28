@@ -19,6 +19,7 @@
       {% if user.is_authenticated %}
         <a href="{% url 'my_bookings' %}" {% if request.path == '/my-bookings/' %}aria-current="page"{% endif %}>My bookings</a>
         <a href="{% url 'dashboard' %}" {% if request.path == '/dashboard/' %}aria-current="page"{% endif %}>My account</a>
+        {% if user.is_staff %}<a href="{% url 'analytics' %}" {% if request.path == '/analytics/' %}aria-current="page"{% endif %}>Dashboard</a>{% endif %}
         {% if user.is_staff %}<a href="{% url 'staff' %}" {% if request.path|slice:':7' == '/staff/' %}aria-current="page"{% endif %}>Staff</a>{% endif %}
         {% if user.is_superuser %}<a href="{% url 'applications' %}" {% if request.path == '/accounts/applications/' %}aria-current="page"{% endif %}>Approvals</a>{% endif %}
         <form action="{% url 'logout' %}" method="post" class="m-0">{% csrf_token %}<button class="btn btn-sm" type="submit">Log out</button></form>
@@ -47,12 +48,5 @@
 {% endif %}
 {% block content %}{% endblock %}
 </main>
-<footer class="border-t border-rule">
-  <div class="wrap flex flex-wrap gap-x-6 gap-y-1 py-5 text-[13px] text-ink-muted">
-    <span>CARE Cruise, CS-GY 6083 Part II course project.</span>
-    <span>Payments are simulated. No card is charged.</span>
-    <span>Demonstration data is synthetic.</span>
-  </div>
-</footer>
 </body>
 </html>

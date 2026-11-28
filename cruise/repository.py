@@ -1,4 +1,4 @@
-"""Read-only parameterized SQL for catalog and booking pages. Identifiers are never user-supplied."""
+# SQL queries for trip and booking pages
 from django.db import connection
 
 
@@ -45,10 +45,16 @@ def get_trip(trip_id):
 
 
 def itinerary(trip_id):
-    return rows("""SELECT p.PORT_ID AS port_id, p.PORT_NAME AS port, p.CITY AS city, p.COUNTRY AS country,
-                          tp.ARRIVAL_DATETIME AS arrival, tp.DEPARTURE_DATETIME AS departure
-                   FROM NTN_TRIP_PORT AS tp JOIN NTN_PORT AS p ON p.PORT_ID = tp.PORT_ID
-                   WHERE tp.TRIP_ID = %s ORDER BY tp.ARRIVAL_DATETIME, tp.PORT_ID""", [trip_id])
+    return rows("""
+        SELECT p.PORT_ID AS port_id, p.PORT_NAME AS port,
+            p.CITY AS city, p.COUNTRY AS country,
+            tp.ARRIVAL_DATETIME AS arrival,
+            tp.DEPARTURE_DATETIME AS departure
+        FROM NTN_TRIP_PORT tp
+        JOIN NTN_PORT p ON p.PORT_ID = tp.PORT_ID
+        WHERE tp.TRIP_ID = %s
+        ORDER BY tp.ARRIVAL_DATETIME, tp.PORT_ID
+    """, [trip_id])
 
 
 def trip_restaurants(trip_id):
@@ -118,9 +124,13 @@ def search_bookings(trip_id=None, group_number=None, name="", limit=200):
     sql = BOOKING_SELECT + " WHERE 1=1"
     params = []
     if trip_id:
-        sql += " AND g.TRIP_ID = %s"; params.append(trip_id)
+        sql += " AND g.TRIP_ID = %s"
+        params.append(trip_id)
+
     if group_number:
-        sql += " AND g.GROUP_NUMBER = %s"; params.append(group_number)
+        sql += " AND g.GROUP_NUMBER = %s"
+        params.append(group_number)
+
     if name:
         sql += """ AND EXISTS (SELECT 1 FROM NTN_PASSENGER p WHERE p.TRIP_ID = g.TRIP_ID AND p.GROUP_NUMBER = g.GROUP_NUMBER
                                AND (p.FIRST_NAME LIKE %s OR p.LAST_NAME LIKE %s OR p.EMAIL LIKE %s))"""
@@ -190,3 +200,14 @@ def table_counts():
             cursor.execute("SELECT COUNT(*) FROM `" + name + "`")
             out.append({"table": name, "count": cursor.fetchone()[0]})
     return out
+
+
+def passenger_history(trip_id, group_number):
+
+    with connection.cursor() as cursor:
+        cursor.callproc("NTN_GET_PASSENGER_HISTORY", [trip_id, group_number])
+        names = [column[0].lower() for column in cursor.description]
+        history = [dict(zip(names, row)) for row in cursor.fetchall()]
+        while cursor.nextset():   # MySQL sends one extra (empty) result after CALL; read it so the next query works
+            pass
+    return history

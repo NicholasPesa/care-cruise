@@ -65,6 +65,7 @@ def nav_props(context):
     if user.is_authenticated:
         links += [("My bookings", reverse("my_bookings")), ("My account", reverse("dashboard"))]
         if user.is_staff:
+            links.append(("Dashboard", reverse("analytics")))
             links.append(("Staff", reverse("staff")))
         if user.is_superuser:
             links.append(("Approvals", reverse("applications")))

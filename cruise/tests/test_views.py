@@ -51,10 +51,11 @@ class AccountAndRoleTests(TestCase):
 
     def test_customer_cannot_open_staff_pages_or_api(self):
         self.client.force_login(make_user("c@example.com"))
-        for name in ("staff", "staff_bookings", "staff_payments", "reports"):
+        for name in ("staff", "staff_bookings", "staff_payments", "reports", "analytics"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 302)
         self.assertEqual(self.client.get(reverse("table_list", args=["ports"])).status_code, 302)
         self.assertEqual(self.client.get(reverse("api_report", args=["q1"])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("api_analytics")).status_code, 403)
         self.assertEqual(self.client.get(reverse("applications")).status_code, 302)
 
 
@@ -135,3 +136,5 @@ class BookingPageTests(TestCase):
         for key in ("q1", "q2", "q3", "q4", "q5", "q6"):
             self.assertEqual(self.client.get(reverse("report", args=[key])).status_code, 200)
             self.assertEqual(self.client.get(reverse("api_report", args=[key])).status_code, 200)
+        self.assertContains(self.client.get(reverse("analytics")), 'id="chart-monthly_revenue"')
+        self.assertEqual(self.client.get(reverse("api_analytics")).status_code, 200)

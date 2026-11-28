@@ -136,6 +136,18 @@
   </div>
 </section>
 
+<section class="wrap pt-10" aria-labelledby="history-h">
+  <h2 id="history-h" class="mb-1">Passenger change history</h2>
+  <p class="mb-3 text-[14px] text-ink-muted">Old passenger details, saved automatically by database triggers whenever a passenger is edited or removed.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Passenger change history"><table class="tt compact max-w-[900px]">
+    <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">Passenger</th><th scope="col">Old name</th><th scope="col">Old email</th><th scope="col">Old phone</th><th scope="col" class="num">Old room</th></tr></thead>
+    <tbody>
+    {% for h in history %}<tr><td class="tnum">{{ h.changed_at|date:'M j, Y H:i' }}</td><td>{% if h.action == 'DELETE' %}Removed{% else %}Edited{% endif %}</td><td class="tnum">#{{ h.passenger_id }}</td><td>{{ h.old_name }}</td><td>{{ h.email|default:'-' }}</td><td>{{ h.phone|default:'-' }}</td><td class="num">{{ h.stateroom_number|default:'-' }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="text-ink-muted">No changes yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
 <section class="wrap pt-12" aria-labelledby="delete-h">
   <div class="border-t border-rule pt-5">
     <h2 id="delete-h" class="text-[1.2rem]">Delete this booking</h2>

@@ -1,6 +1,8 @@
 services:
   db:
     image: mysql:8.4
+    # needed so the non-root app user can create triggers / stored procedures (sql/004_passenger_history.sql)
+    command: ["--log-bin-trust-function-creators=1"]
     environment:
       MYSQL_DATABASE: NTN_CARE_PART2
       MYSQL_USER: care_demo

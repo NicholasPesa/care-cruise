@@ -6,7 +6,7 @@ from datetime import date, datetime
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
-from . import repository, reports, services
+from . import analytics, repository, reports, services
 
 
 def _json(data, status=200):
@@ -94,3 +94,12 @@ def report(request, key):
         return _json({"error": "Unknown report."}, 404)
     result = reports.run(key)
     return _json({"key": key, "title": result["title"], "question": result["question"], "columns": result["columns"], "rows": [list(r) for r in result["rows"]]})
+
+
+@require_GET
+def analytics_data(request):
+    # data for the Dashboard page, only staff can access it for auth aiming
+    denied = _auth(request, staff=True)
+    if denied:
+        return denied
+    return _json(analytics.dashboard())
