@@ -67,7 +67,7 @@ class ConcurrencyTests(TransactionTestCase):
         def pay(rid):
             def go():
                 barrier.wait()
-                return services.record_payment(self.alice, trip_id, group, total, "Cash", rid)
+                return services.record_payment(self.alice, trip_id, group, total, "Debit card", rid)
             return go
 
         results, errors = self._run_threads({"p1": pay("d" * 32), "p2": pay("e" * 32)})
