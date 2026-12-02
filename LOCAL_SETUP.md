@@ -29,13 +29,13 @@ These are public, synthetic local demo credentials. The Compose database passwor
 | --- | --- | --- | --- |
 | Customer 1 | customer1@example.com | Demo-Customer-1! | Trips → choose an upcoming sailing → Book this trip |
 | Customer 2 | customer2@example.com | Demo-Customer-2! | My bookings, in a private browser window |
-| Employee | staff@care.example.com | Demo-Staff-2026! | Staff → Bookings, Payment ledger, or Reports |
+| Employee | staff@care.example.com | Demo-Staff-2026! | Staff → Bookings or Payment ledger |
 | Administrator | admin@care.example.com | Demo-Admin-2026! | Approvals to review employee requests |
 
 1. **Browse.** Open Trips, search by port or country, then open an upcoming departure. Its detail page shows itinerary stops, room availability, rates, dining, and activities. Rooms & packages lists room types and package prices.
 2. **Book.** Sign in as Customer 1, choose an available room, and assign at least one passenger to it. Submit the form. The booking detail page shows the trip and group numbers, passengers, and itemized bill. You can return through My bookings.
 3. **Edit and pay.** Add an eligible package to a passenger. Record a small simulated payment and check the remaining balance. After the first payment, fare-changing edits are locked. Name and contact corrections remain available. Customer 2 can access only their own bookings.
-4. **Operate the cruise.** Sign in as the employee to search bookings, maintain trips, ports, rooms, rates, dining and activities, or review payments. Open Reports and choose a question such as “Which five trips collected the most payments?” to see the SQL and its results.
+4. **Operate the cruise.** Sign in as the employee to search bookings, maintain trips, ports, rooms, rates, dining and activities, or review payments.
 5. **Approve staff.** While signed out, use the employee registration form to create a new applicant. The applicant starts with customer access. Sign in as the administrator, open Approvals, and approve or reject the request. On approval, the applicant gains access to Staff.
 
 ## Architecture
@@ -45,7 +45,7 @@ These are public, synthetic local demo credentials. The Compose database passwor
 | Browser pages | `templates/`, `frontend/`, `static/dist/` | Django renders HTML forms and tables. The browser displays the pages and posts entries back to Django. |
 | Routing and accounts | `config/urls.py`, `accounts/` | URLs select a view. Django manages email login, password hashes, sessions, roles, and employee applications. |
 | Cruise workflows | `cruise/views.py`, `forms.py`, `services.py` inside `cruise/` | Views validate submissions and call services. Services check ownership, availability, capacity, age eligibility, prices, and the unpaid balance. |
-| Data access and staff tools | `cruise/repository.py`, `catalog.py`, `staff_views.py`, `reports.py` inside `cruise/` | Parameterized SQL reads and writes the cruise tables. Staff pages manage catalog records and run six business queries. |
+| Data access and staff tools | `cruise/repository.py`, `catalog.py`, `staff_views.py` inside `cruise/` | Parameterized SQL reads and writes the cruise tables. Staff pages manage catalog records. |
 | Database | `sql/`, `accounts/migrations/`, `cruise/migrations/` | MySQL stores the original 18 NTN business tables, Part II extensions, and Django account/session tables in `NTN_CARE_PART2`. |
 | JSON access | `cruise/api.py` | `/api/v1/trips/` lists sailings. Signed-in customers can open `/api/v1/my-bookings/`. Protected endpoints reuse the same access and payment rules as the website. |
 

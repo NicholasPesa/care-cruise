@@ -62,7 +62,7 @@ During the build, the container compiles frontend assets, installs Python depend
 
 ## Verify and troubleshoot
 
-Check `/healthz/` for `ready`, then open `/trips/` and verify the stylesheet and future departures. Register a fictional customer, create a booking, and record a simulated payment. With an authorized staff account, verify bookings, the payment ledger, and reports.
+Check `/healthz/` for `ready`, then open `/trips/` and verify the stylesheet and future departures. Register a fictional customer, create a booking, and record a simulated payment. With an authorized staff account, verify bookings and the payment ledger.
 
 | Symptom | Check |
 | --- | --- |

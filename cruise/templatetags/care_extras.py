@@ -51,7 +51,7 @@ def staff_nav(context):
     request = context.get("request")
     path = request.path if request else ""
     sections = [("Overview", reverse("staff")), ("Bookings", reverse("staff_bookings")),
-                ("Payment ledger", reverse("staff_payments")), ("Reports", reverse("reports"))]
+                ("Payment ledger", reverse("staff_payments"))]
     tables = [(t.label, reverse("table_list", args=[t.key])) for t in catalog.TABLES.values()]
     return {"sections": sections, "tables": tables, "path": path}
 
