@@ -15,8 +15,10 @@
     {% if user.is_superuser %}<p><a href="{% url 'applications' %}">Employee approvals</a></p>{% endif %}
   </div>
 </section>
+{% if not user.is_staff %}
 <section class="wrap pt-10">
   <h2 class="mb-3">My bookings</h2>
   {% include 'cruise/_booking_table.html' with bookings=bookings empty="No bookings yet. Choose a sailing from the timetable and use Book this trip." %}
 </section>
+{% endif %}
 {% endblock %}
