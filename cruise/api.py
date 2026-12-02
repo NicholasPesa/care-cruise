@@ -6,7 +6,7 @@ from datetime import date, datetime
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
-from . import analytics, repository, reports, services
+from . import analytics, repository, services
 
 
 def _to_json_value(o):
@@ -99,19 +99,6 @@ def payments(request, trip_id, group_number):
     if replayed:
         return _json({"payment_id": pid, "replayed": True}, 200)
     return _json({"payment_id": pid, "replayed": False}, 201)   # 201 = created
-
-
-@require_GET
-def report(request, key):
-    denied = _auth(request, staff=True)
-    if denied:
-        return denied
-    if key not in reports.REPORTS:
-        return _json({"error": "Unknown report."}, 404)
-    result = reports.run(key)
-    rows = [list(r) for r in result["rows"]]
-    return _json({"key": key, "title": result["title"], "question": result["question"],
-                  "columns": result["columns"], "rows": rows})
 
 
 @require_GET

@@ -1,11 +1,11 @@
-# Staff (employee) pages: overview, booking search, catalog tables, payment ledger and reports.
+# Staff (employee) pages: overview, booking search, catalog tables and payment ledger.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from . import catalog, forms, repository, reports, services
+from . import catalog, forms, repository, services
 
 
 def is_employee(user):
@@ -38,13 +38,6 @@ def payments(request):
 
 
 @staff_required
-def report(request, key):
-    if key not in reports.REPORTS:
-        raise Http404
-    return render(request, "staff/report.html", {"report": reports.run(key), "all": reports.REPORTS})
-
-
-@staff_required
 def analytics(request):
     # (key, label, description)
     cards = [("total_revenue", "Total revenue", ""), ("total_bookings", "Total bookings", ""),
@@ -58,11 +51,6 @@ def analytics(request):
         ("trend", "Booking trend", "Bookings per month, by departure month (the schema has no booking date)"),
     ]
     return render(request, "staff/analytics.html", {"cards": cards, "charts": charts})
-
-
-@staff_required
-def report_index(request):
-    return render(request, "staff/reports.html", {"all": reports.REPORTS})
 
 
 # ----------------------------------------------------------------- catalog tables (see catalog.py)

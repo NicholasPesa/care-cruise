@@ -1,6 +1,6 @@
 # CARE Cruise
 
-CARE is a cruise booking application for Principles of Database Systems, Part II. Customers browse sailings, reserve staterooms, manage passengers, select packages, and record simulated payments. Staff maintain the cruise catalog, review bookings and payments, and run six SQL reports.
+CARE is a cruise booking application for Principles of Database Systems, Part II. Customers browse sailings, reserve staterooms, manage passengers, select packages, and record simulated payments. Staff maintain the cruise catalog and review bookings and payments.
 
 ## Live demo
 

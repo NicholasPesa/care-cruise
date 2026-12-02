@@ -15,7 +15,6 @@ Website actions follow the same path: a Django template submits to a route in `c
 | Record a simulated payment | `cruise/views.py`, `cruise/services.py` | Bill, balance, payment ledger, and request records |
 | Maintain catalog records | `cruise/staff_views.py`, `cruise/catalog.py`, `cruise/services.py` | Selected catalog table and referenced records |
 | View staff bookings or payments | `cruise/staff_views.py`, `cruise/repository.py` | Booking records and payment ledger |
-| Run a SQL report | `cruise/staff_views.py`, `cruise/reports.py`, `sql/analyses/` | Joins and aggregates over current cruise records |
 
 Templates live under `templates/accounts/`, `templates/cruise/`, and `templates/staff/`. The form's action URL identifies its route. Match the route to its view in `config/urls.py`, then follow the service or repository calls in that view. `cruise/api.py` provides JSON endpoints that reuse the application's access and service rules.
 
@@ -50,9 +49,9 @@ Payment submission checks access, locks the booking records, recalculates the ba
 
 The default fare setting counts passengers from age five, matching bed usage. The course wording for the age-five fare is ambiguous; `CARE_FARE_MIN_AGE` makes this assumption explicit and configurable. Cruise timestamps use local time with `USE_TZ=False`.
 
-## Staff tools and reports
+## Staff tools
 
-Staff catalog pages validate submitted fields and related records before changing the database. Booking and payment pages display current records. The six report pages run predefined SQL and show the query, its business purpose, and results. Query definitions are in `cruise/reports.py` and `sql/analyses/`.
+Staff catalog pages validate submitted fields and related records before changing the database. Booking and payment pages display current records.
 
 ## Data visibility and tests
 
