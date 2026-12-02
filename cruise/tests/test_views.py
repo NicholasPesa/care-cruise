@@ -31,6 +31,26 @@ class AccountAndRoleTests(TestCase):
         r = self.client.post(reverse("login"), {"username": "t@example.com", "password": "Pw-for-tests-123"})
         self.assertContains(r, "Too many failed", status_code=200)
 
+    def test_login_redirect_staff_vs_customer(self):
+        make_user("cust@example.com")
+        make_user("emp2@example.com", staff=True)
+        login = {"password": "Pw-for-tests-123"}
+        # customer -> account page, which still shows their bookings table
+        r = self.client.post(reverse("login"), {"username": "cust@example.com", **login})
+        self.assertRedirects(r, reverse("dashboard"))
+        self.assertContains(self.client.get(reverse("dashboard")), "<h2 class=\"mb-3\">My bookings</h2>", html=False)
+        self.client.post(reverse("logout"))
+        # staff -> staff overview; their account page has no bookings table (the My bookings link stays)
+        r = self.client.post(reverse("login"), {"username": "emp2@example.com", **login})
+        self.assertRedirects(r, reverse("staff"))
+        page = self.client.get(reverse("dashboard"))
+        self.assertNotContains(page, "<h2 class=\"mb-3\">My bookings</h2>", html=False)
+        self.assertContains(page, reverse("my_bookings"))
+        self.client.post(reverse("logout"))
+        # ?next=... still wins
+        r = self.client.post(reverse("login") + "?next=" + reverse("my_bookings"), {"username": "emp2@example.com", **login})
+        self.assertRedirects(r, reverse("my_bookings"))
+
     def test_employee_registration_requires_admin_approval(self):
         r = self.client.post(reverse("register_employee"), {"email": "emp@example.com", "first_name": "E", "last_name": "M",
                                                             "password1": "Strong-pass-9087", "password2": "Strong-pass-9087",

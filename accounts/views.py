@@ -5,6 +5,7 @@ from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
@@ -79,6 +80,13 @@ class ThrottledLoginView(LoginView):
         # correct password -> reset the counter
         cache.delete(self._key())
         return super().form_valid(form)
+
+    def get_default_redirect_url(self):
+        # after login, staff go to the staff overview, customers go to their account page
+        # (if the login page was opened with ?next=..., Django still sends the user there)
+        if self.request.user.is_staff:
+            return reverse("staff")
+        return super().get_default_redirect_url()
 
 
 @login_required
