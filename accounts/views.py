@@ -11,13 +11,15 @@ from django.views.decorators.http import require_http_methods
 from .forms import ApplicationReviewForm, EmployeeRegistrationForm, RegistrationForm
 from .models import EmployeeApplication
 
+# after 8 wrong passwords for the same email, login is blocked for 15 minutes
 LOGIN_FAILURE_LIMIT = 8
-LOGIN_FAILURE_WINDOW = 15 * 60
+LOGIN_FAILURE_WINDOW = 15 * 60   # seconds
 
 
 def _create_customer(form):
+    # new accounts are always normal customers; only an admin can make someone staff
     user = form.save(commit=False)
-    user.is_staff = False          # server decides roles; the form never carries them
+    user.is_staff = False
     user.is_superuser = False
     user.save()
     return user
@@ -36,7 +38,7 @@ def register(request):
 
 @require_http_methods(["GET", "POST"])
 def register_employee(request):
-    """Creates a normal (non-staff) account plus a pending application an administrator must approve."""
+    # creates a normal customer account + an employee application that an admin has to approve
     if request.user.is_authenticated:
         return redirect("dashboard")
     form = EmployeeRegistrationForm(request.POST or None)
@@ -52,7 +54,7 @@ def register_employee(request):
 
 
 class ThrottledLoginView(LoginView):
-    """Simple server-side throttle: after repeated failures for one email the login is paused."""
+    # Django's normal login page + a counter of failed attempts per email (kept in Django's cache)
     template_name = "accounts/login.html"
 
     def _key(self):
@@ -60,6 +62,7 @@ class ThrottledLoginView(LoginView):
         return "login-fail:" + email
 
     def post(self, request, *args, **kwargs):
+        # too many failures -> don't even check the password
         if cache.get(self._key(), 0) >= LOGIN_FAILURE_LIMIT:
             form = self.get_form()
             form.add_error(None, "Too many failed sign-in attempts. Wait 15 minutes and try again.")
@@ -67,11 +70,13 @@ class ThrottledLoginView(LoginView):
         return super().post(request, *args, **kwargs)
 
     def form_invalid(self, form):
+        # wrong password -> count +1
         key = self._key()
         cache.set(key, cache.get(key, 0) + 1, LOGIN_FAILURE_WINDOW)
         return super().form_invalid(form)
 
     def form_valid(self, form):
+        # correct password -> reset the counter
         cache.delete(self._key())
         return super().form_valid(form)
 

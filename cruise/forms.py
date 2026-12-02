@@ -1,4 +1,5 @@
-"""Validated Django forms for the customer booking workflow. Services re-validate everything."""
+# Django forms for the customer booking pages.
+# The forms check the input first; services.py checks everything again before saving.
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -7,6 +8,26 @@ from django import forms
 from django.conf import settings
 
 GENDERS = [("Male", "Male"), ("Female", "Female"), ("Unknown", "Prefer not to say")]
+
+
+def room_label(r):
+    # e.g. "Room 101 · Suite · Forward · 2 beds · $150/person/night"
+    label = f'Room {int(r["number"])} · {r["type_name"]} · {r["location"]} · {int(r["beds"])} beds · ${r["rate"]}/person/night'
+    if not r["available"]:
+        label += " · booked"
+    return label
+
+
+def new_request_id():
+    # random id put in a hidden field, used to detect a form that is submitted twice
+    return uuid.uuid4().hex
+
+
+def check_request_id(value):
+    # a request id from new_request_id() is always 32 letters/digits
+    if not value.isalnum() or len(value) != 32:
+        raise forms.ValidationError("Invalid request identifier; reload the page.")
+    return value
 
 
 class PassengerForm(forms.Form):
@@ -26,11 +47,19 @@ class PassengerForm(forms.Form):
 
     def __init__(self, *args, rooms=(), **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["stateroom_number"].choices = [(int(r["number"]), f'Room {int(r["number"])} · {r["type_name"]} · {r["location"]}') for r in rooms]
+        choices = []
+        for r in rooms:
+            choices.append((int(r["number"]), f'Room {int(r["number"])} · {r["type_name"]} · {r["location"]}'))
+        self.fields["stateroom_number"].choices = choices
 
     def has_changed(self):
-        """A blank extra row (only default select values) counts as empty and is skipped."""
-        return any((self.data.get(self.add_prefix(name)) or "").strip() for name in ("first_name", "last_name", "birth_date", "email", "street"))
+        # An extra passenger row where the user typed nothing is treated as empty and skipped.
+        # (Only these text fields count - the dropdowns always have a default value.)
+        for name in ("first_name", "last_name", "birth_date", "email", "street"):
+            value = self.data.get(self.add_prefix(name)) or ""
+            if value.strip():
+                return True
+        return False
 
     def clean_birth_date(self):
         value = self.cleaned_data["birth_date"]
@@ -41,22 +70,15 @@ class PassengerForm(forms.Form):
         return value
 
 
-class BasePassengerFormSet(forms.BaseFormSet):
-    def __init__(self, *args, rooms=(), **kwargs):
-        self.rooms = rooms
-        super().__init__(*args, **kwargs)
-
-    def get_form_kwargs(self, index):
-        return {"rooms": self.rooms}
-
-
-PassengerFormSet = forms.formset_factory(PassengerForm, formset=BasePassengerFormSet, extra=1, min_num=1,
-                                         validate_min=True, max_num=settings.CARE_MAX_PASSENGERS_PER_BOOKING, validate_max=True)
+# several PassengerForms on one page (the booking page).
+# Create it with form_kwargs={"rooms": rooms} so every passenger form gets the room list.
+PassengerFormSet = forms.formset_factory(PassengerForm, extra=1, min_num=1, validate_min=True,
+                                         max_num=settings.CARE_MAX_PASSENGERS_PER_BOOKING, validate_max=True)
 
 
 class RoomCheckboxes(forms.CheckboxSelectMultiple):
-    """Booked rooms stay in the choice list (so a duplicate submission can be replayed by the
-    service instead of failing validation) but are rendered disabled."""
+    # Checkboxes for the rooms where already booked rooms are shown but disabled.
+    # (Booked rooms stay valid choices so a double-submitted form can still be recognised by services.py.)
     def __init__(self, *args, taken=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.taken = set(taken)
@@ -68,10 +90,6 @@ class RoomCheckboxes(forms.CheckboxSelectMultiple):
         return option
 
 
-def room_label(r):
-    return f'Room {int(r["number"])} · {r["type_name"]} · {r["location"]} · {int(r["beds"])} beds · ${r["rate"]}/person/night' + ("" if r["available"] else " · booked")
-
-
 class BookingForm(forms.Form):
     group_type = forms.ChoiceField(choices=[(g, g) for g in settings.CARE_GROUP_TYPES])
     rooms = forms.TypedMultipleChoiceField(coerce=int, choices=[], label="Staterooms")
@@ -79,17 +97,16 @@ class BookingForm(forms.Form):
 
     def __init__(self, *args, rooms=(), **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["rooms"].choices = [(int(r["number"]), room_label(r)) for r in rooms]
-        self.fields["rooms"].widget = RoomCheckboxes(taken=[int(r["number"]) for r in rooms if not r["available"]])
-        self.fields["rooms"].widget.choices = self.fields["rooms"].choices
-        if not self.is_bound:
-            self.fields["request_id"].initial = uuid.uuid4().hex
+        choices = [(int(r["number"]), room_label(r)) for r in rooms]
+        taken = [int(r["number"]) for r in rooms if not r["available"]]
+        self.fields["rooms"].choices = choices
+        self.fields["rooms"].widget = RoomCheckboxes(taken=taken)
+        self.fields["rooms"].widget.choices = choices
+        if not self.is_bound:   # new empty form -> new request id
+            self.fields["request_id"].initial = new_request_id()
 
     def clean_request_id(self):
-        value = self.cleaned_data["request_id"]
-        if not value.isalnum() or len(value) != 32:
-            raise forms.ValidationError("Invalid request identifier; reload the page.")
-        return value
+        return check_request_id(self.cleaned_data["request_id"])
 
 
 class PaymentForm(forms.Form):
@@ -100,9 +117,10 @@ class PaymentForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if not self.is_bound:
-            self.fields["request_id"].initial = uuid.uuid4().hex
+            self.fields["request_id"].initial = new_request_id()
 
-    clean_request_id = BookingForm.clean_request_id
+    def clean_request_id(self):
+        return check_request_id(self.cleaned_data["request_id"])
 
 
 class PackagePurchaseForm(forms.Form):
@@ -111,8 +129,15 @@ class PackagePurchaseForm(forms.Form):
 
     def __init__(self, *args, passengers=(), packages=(), **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["passenger_id"].choices = [(int(p["id"]), f'{p["first_name"]} {p["last_name"]}') for p in passengers]
-        self.fields["package_id"].choices = [(int(p["id"]), f'{p["name"]} · ${p["price"]} {"per night" if p["basis"] == "PER_NIGHT" else "per trip"} · age {int(p["min_age"])}+') for p in packages]
+        passenger_choices = []
+        for p in passengers:
+            passenger_choices.append((int(p["id"]), f'{p["first_name"]} {p["last_name"]}'))
+        package_choices = []
+        for p in packages:
+            basis = "per night" if p["basis"] == "PER_NIGHT" else "per trip"
+            package_choices.append((int(p["id"]), f'{p["name"]} · ${p["price"]} {basis} · age {int(p["min_age"])}+'))
+        self.fields["passenger_id"].choices = passenger_choices
+        self.fields["package_id"].choices = package_choices
 
 
 class AddRoomForm(forms.Form):
@@ -120,9 +145,8 @@ class AddRoomForm(forms.Form):
 
     def __init__(self, *args, rooms=(), **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["stateroom_number"].choices = [
-            (int(r["number"]), f'Room {int(r["number"])} · {r["type_name"]} · {r["location"]} · {int(r["beds"])} beds · ${r["rate"]}/person/night')
-            for r in rooms if r["available"]]
+        # only rooms that are still free
+        self.fields["stateroom_number"].choices = [(int(r["number"]), room_label(r)) for r in rooms if r["available"]]
 
 
 class BookingSearchForm(forms.Form):
