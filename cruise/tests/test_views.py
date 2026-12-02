@@ -102,19 +102,19 @@ class BookingPageTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.alice)
         trip_id, group, _ = services.create_booking(self.alice, self.trip[0], "Family", (401,), [passenger(30, 401)], "z" * 32)
-        r = client.post(reverse("pay", args=[trip_id, group]), {"amount": "10", "method": "Cash", "request_id": "y" * 32})
+        r = client.post(reverse("pay", args=[trip_id, group]), {"amount": "10", "method": "Debit card", "request_id": "y" * 32})
         self.assertEqual(r.status_code, 403)
 
     def test_json_payment_endpoint(self):
         self.client.force_login(self.alice)
         trip_id, group, _ = services.create_booking(self.alice, self.trip[0], "Family", (401,), [passenger(30, 401)], "x" * 32)
         url = reverse("api_payments", args=[trip_id, group])
-        r = self.client.post(url, {"amount": "25.00", "method": "Cash", "request_id": "w" * 32}, content_type="application/json")
+        r = self.client.post(url, {"amount": "25.00", "method": "Debit card", "request_id": "w" * 32}, content_type="application/json")
         self.assertEqual(r.status_code, 201)
-        r = self.client.post(url, {"amount": "25.00", "method": "Cash", "request_id": "w" * 32}, content_type="application/json")
+        r = self.client.post(url, {"amount": "25.00", "method": "Debit card", "request_id": "w" * 32}, content_type="application/json")
         self.assertEqual(r.status_code, 200); self.assertTrue(r.json()["replayed"])
         self.client.force_login(self.bob)
-        self.assertEqual(self.client.post(url, {"amount": "1", "method": "Cash", "request_id": "v" * 32}, content_type="application/json").status_code, 404)
+        self.assertEqual(self.client.post(url, {"amount": "1", "method": "Debit card", "request_id": "v" * 32}, content_type="application/json").status_code, 404)
 
     def test_staff_crud_pages(self):
         self.client.force_login(self.staff)

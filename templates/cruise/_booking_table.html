@@ -12,7 +12,7 @@
     <td data-label="Group">{{ b.group_type }}</td>
     <td class="num" data-label="Passengers">{{ b.passengers }}</td>
     <td class="num" data-label="Rooms">{{ b.rooms }}</td>
-    <td class="num" data-label="Paid">${{ b.paid|floatformat:2 }}</td>
+    <td class="num" data-label="Paid">{% if b.paid %}${{ b.paid|floatformat:2 }}{% else %}<span class="text-ink-muted">Not paid</span>{% endif %}</td>
     {% if show_owner %}<td data-label="Owner">{{ b.owner_email|default:'no website owner' }}</td>{% endif %}
     <td class="actions"><a class="btn btn-sm" href="{% url 'booking_detail' b.trip_id b.group_number %}">Open</a></td>
   </tr>

@@ -143,10 +143,10 @@ class BookingServiceTests(TestCase):
         with connection.cursor() as c:
             bill = services.compute_bill(c, services.lock_trip(c, trip_id), group)
         with self.assertRaises(services.ValidationFailed):
-            services.record_payment(self.alice, trip_id, group, "-5", "Cash", "h" * 32)
+            services.record_payment(self.alice, trip_id, group, "-5", "Debit card", "h" * 32)
         with self.assertRaises(services.ValidationFailed):
-            services.record_payment(self.alice, trip_id, group, bill["total"] + 1, "Cash", "i" * 32)
-        services.record_payment(self.alice, trip_id, group, "50.00", "Cash", "j" * 32)
+            services.record_payment(self.alice, trip_id, group, bill["total"] + 1, "Debit card", "i" * 32)
+        services.record_payment(self.alice, trip_id, group, "50.00", "Debit card", "j" * 32)
         with self.assertRaisesMessage(services.ValidationFailed, "locked"):
             services.add_passenger(self.alice, trip_id, group, passenger(22, 401))
         with self.assertRaisesMessage(services.ValidationFailed, "locked"):
@@ -160,16 +160,16 @@ class BookingServiceTests(TestCase):
         current["birth_date"] = date.today() - timedelta(days=365 * 10)
         with self.assertRaisesMessage(services.ValidationFailed, "locked"):
             services.update_passenger(self.alice, trip_id, group, pid, current)
-        services.record_payment(self.alice, trip_id, group, bill["total"] - 50, "Bank transfer", "k" * 32)
+        services.record_payment(self.alice, trip_id, group, bill["total"] - 50, "Debit card", "k" * 32)
         with self.assertRaisesMessage(services.ValidationFailed, "fully paid"):
-            services.record_payment(self.alice, trip_id, group, "1.00", "Cash", "l" * 32)
+            services.record_payment(self.alice, trip_id, group, "1.00", "Debit card", "l" * 32)
 
     # --- ownership
 
     def test_other_customer_cannot_touch_booking(self):
         trip_id, group, _ = self.book()
         for call in (lambda: services.add_passenger(self.bob, trip_id, group, passenger(22, 401)),
-                     lambda: services.record_payment(self.bob, trip_id, group, "10", "Cash", "m" * 32),
+                     lambda: services.record_payment(self.bob, trip_id, group, "10", "Debit card", "m" * 32),
                      lambda: services.delete_booking(self.bob, trip_id, group),
                      lambda: services.purchase_package(self.bob, trip_id, group, 1, 1)):
             with self.assertRaises(services.NotFound):

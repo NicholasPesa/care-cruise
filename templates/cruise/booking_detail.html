@@ -37,7 +37,7 @@
         <a class="btn btn-sm" href="{% url 'edit_passenger' group.trip_id group.group_number p.id %}">{% if locked %}Correct details{% else %}Edit{% endif %}</a>
         {% if not locked %}
         <form method="post" action="{% url 'delete_passenger' group.trip_id group.group_number p.id %}" id="rm-pax-{{ p.id }}" class="ml-2 inline">{% csrf_token %}</form>
-        {% confirm_submit p.id|stringformat:"rm-pax-%s" "Remove" "Remove this passenger?" "The passenger is removed from the booking and the bill is recalculated. A booking must keep at least one passenger." "Remove passenger" %}
+        {% confirm_submit "rm-pax-{a}" "Remove" "Remove this passenger?" "The passenger is removed from the booking and the bill is recalculated. A booking must keep at least one passenger." "Remove passenger" a=p.id %}
         {% endif %}
       </td>
     </tr>
@@ -54,7 +54,7 @@
     <tbody>
     {% for r in rooms %}
     <tr><td class="tnum">{{ r.number }}</td><td>{{ r.type_name }}</td><td>{{ r.location }}</td><td class="num">{{ r.beds }}</td><td class="num">{{ r.occupants }}</td><td class="num">${{ r.rate|floatformat:2 }}</td>
-      <td class="actions">{% if not locked %}<form method="post" action="{% url 'remove_room' group.trip_id group.group_number r.number %}" id="rm-room-{{ r.number }}" class="inline">{% csrf_token %}</form>{% confirm_submit r.number|stringformat:"rm-room-%s" "Remove" "Remove this stateroom?" "The room is released for other groups. Move its passengers to another room first; a booking must keep at least one stateroom." "Remove stateroom" %}{% endif %}</td></tr>
+      <td class="actions">{% if not locked %}<form method="post" action="{% url 'remove_room' group.trip_id group.group_number r.number %}" id="rm-room-{{ r.number }}" class="inline">{% csrf_token %}</form>{% confirm_submit "rm-room-{a}" "Remove" "Remove this stateroom?" "The room is released for other groups. Move its passengers to another room first; a booking must keep at least one stateroom." "Remove stateroom" a=r.number %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
