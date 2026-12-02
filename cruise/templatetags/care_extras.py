@@ -1,5 +1,4 @@
 from django import template
-from django.middleware.csrf import get_token
 from django.urls import reverse
 from django.utils.html import format_html, json_script
 
@@ -54,26 +53,3 @@ def staff_nav(context):
                 ("Payment ledger", reverse("staff_payments"))]
     tables = [(t.label, reverse("table_list", args=[t.key])) for t in catalog.TABLES.values()]
     return {"sections": sections, "tables": tables, "path": path}
-
-
-@register.simple_tag(takes_context=True)
-def nav_props(context):
-    """Props for the mobile navigation Sheet, rendered with json_script in base.html."""
-    request = context["request"]
-    user = request.user
-    links = [("Trips", reverse("trips")), ("Rooms and packages", reverse("catalog"))]
-    if user.is_authenticated:
-        links += [("My bookings", reverse("my_bookings")), ("My account", reverse("dashboard"))]
-        if user.is_staff:
-            links.append(("Dashboard", reverse("analytics")))
-            links.append(("Staff", reverse("staff")))
-        if user.is_superuser:
-            links.append(("Approvals", reverse("applications")))
-    else:
-        links += [("Log in", reverse("login")), ("Create account", reverse("register"))]
-    return json_script({
-        "links": [{"label": label, "href": href, "current": request.path == href} for label, href in links],
-        "email": user.email if user.is_authenticated else None,
-        "logoutUrl": reverse("logout"),
-        "csrfToken": get_token(request),
-    }, "mobile-nav-props")

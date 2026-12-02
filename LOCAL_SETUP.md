@@ -25,12 +25,12 @@ Compose starts MySQL 8.4, waits for it to accept queries, and starts Django. Dja
 
 These are public, synthetic local demo credentials. The Compose database password is also a local fixture, not a cloud credential. Do not use these values for deployed accounts or a shared database. The public deployment's `seed_cloud_catalog` command does not create these accounts.
 
-| Role | Email | Password | Where to start |
-| --- | --- | --- | --- |
-| Customer 1 | customer1@example.com | Demo-Customer-1! | Trips → choose an upcoming sailing → Book this trip |
-| Customer 2 | customer2@example.com | Demo-Customer-2! | My bookings, in a private browser window |
-| Employee | staff@care.example.com | Demo-Staff-2026! | Staff → Bookings or Payment ledger |
-| Administrator | admin@care.example.com | Demo-Admin-2026! | Approvals to review employee requests |
+| Role          | Email                  | Password         | Where to start                                      |
+| ------------- | ---------------------- | ---------------- | --------------------------------------------------- |
+| Customer 1    | customer1@example.com  | Demo-Customer-1! | Trips → choose an upcoming sailing → Book this trip |
+| Customer 2    | customer2@example.com  | Demo-Customer-2! | My bookings, in a private browser window            |
+| Employee      | staff@care.example.com | Demo-Staff-2026! | Staff → Bookings or Payment ledger                  |
+| Administrator | admin@care.example.com | Demo-Admin-2026! | Approvals to review employee requests               |
 
 1. **Browse.** Open Trips, search by port or country, then open an upcoming departure. Its detail page shows itinerary stops, room availability, rates, dining, and activities. Rooms & packages lists room types and package prices.
 2. **Book.** Sign in as Customer 1, choose an available room, and assign at least one passenger to it. Submit the form. The booking detail page shows the trip and group numbers, passengers, and itemized bill. You can return through My bookings.
@@ -40,14 +40,14 @@ These are public, synthetic local demo credentials. The Compose database passwor
 
 ## Architecture
 
-| Layer | Files | Responsibility |
-| --- | --- | --- |
-| Browser pages | `templates/`, `frontend/`, `static/dist/` | Django renders HTML forms and tables. The browser displays the pages and posts entries back to Django. |
-| Routing and accounts | `config/urls.py`, `accounts/` | URLs select a view. Django manages email login, password hashes, sessions, roles, and employee applications. |
-| Cruise workflows | `cruise/views.py`, `forms.py`, `services.py` inside `cruise/` | Views validate submissions and call services. Services check ownership, availability, capacity, age eligibility, prices, and the unpaid balance. |
-| Data access and staff tools | `cruise/repository.py`, `catalog.py`, `staff_views.py` inside `cruise/` | Parameterized SQL reads and writes the cruise tables. Staff pages manage catalog records. |
-| Database | `sql/`, `accounts/migrations/`, `cruise/migrations/` | MySQL stores the original 18 NTN business tables, Part II extensions, and Django account/session tables in `NTN_CARE_PART2`. |
-| JSON access | `cruise/api.py` | `/api/v1/trips/` lists sailings. Signed-in customers can open `/api/v1/my-bookings/`. Protected endpoints reuse the same access and payment rules as the website. |
+| Layer                       | Files                                                                   | Responsibility                                                                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser pages               | `templates/`, `frontend/`, `static/dist/`                               | Django renders HTML forms and tables. The browser displays the pages and posts entries back to Django.                                                            |
+| Routing and accounts        | `config/urls.py`, `accounts/`                                           | URLs select a view. Django manages email login, password hashes, sessions, roles, and employee applications.                                                      |
+| Cruise workflows            | `cruise/views.py`, `forms.py`, `services.py` inside `cruise/`           | Views validate submissions and call services. Services check ownership, availability, capacity, age eligibility, prices, and the unpaid balance.                  |
+| Data access and staff tools | `cruise/repository.py`, `catalog.py`, `staff_views.py` inside `cruise/` | Parameterized SQL reads and writes the cruise tables. Staff pages manage catalog records.                                                                         |
+| Database                    | `sql/`, `accounts/migrations/`, `cruise/migrations/`                    | MySQL stores the original 18 NTN business tables, Part II extensions, and Django account/session tables in `NTN_CARE_PART2`.                                      |
+| JSON access                 | `cruise/api.py`                                                         | `/api/v1/trips/` lists sailings. Signed-in customers can open `/api/v1/my-bookings/`. Protected endpoints reuse the same access and payment rules as the website. |
 
 **Follow one booking into the database.** When a customer submits **Book this trip**, Django checks the trip and rooms under database locks. It writes the booking owner and group to `NTN_GROUP`, the reserved rooms and their rates to `NTN_GROUP_STATEROOM`, and each traveler to `NTN_PASSENGER`. The group is identified by **both** `GROUP_NUMBER` and `TRIP_ID`, so group 1 on one trip is distinct from group 1 on another. These writes commit together. If any write fails, the transaction rolls back.
 
@@ -76,4 +76,4 @@ The script creates a virtual environment, installs the Python dependencies, and 
 
 ## Building the redesigned frontend
 
-The timetable design lives in Django templates and `frontend/`. The frontend uses Vite, React, Tailwind and shadcn/ui for mobile navigation and confirmation dialogs. Fonts are bundled locally. With Node.js 20 or newer installed, run `sh scripts/build_assets.sh` after changing `frontend/` or `templates/`. The native start script builds missing or outdated assets, and both Dockerfiles compile them in a Node stage. The deployment image collects hashed CSS, JavaScript and fonts for WhiteNoise during the build.
+The timetable design lives in Django templates and `frontend/`. The frontend uses Vite, React, Tailwind and shadcn/ui for confirmation dialogs. Fonts are bundled locally. With Node.js 20 or newer installed, run `sh scripts/build_assets.sh` after changing `frontend/` or `templates/`. The native start script builds missing or outdated assets, and both Dockerfiles compile them in a Node stage. The deployment image collects hashed CSS, JavaScript and fonts for WhiteNoise during the build.
