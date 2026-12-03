@@ -44,12 +44,8 @@
 }
 
 @theme inline {
-  --font-sans:
-    "Source Sans 3 Variable", "Source Sans 3", "Helvetica Neue", Arial,
-    sans-serif;
-  --font-serif:
-    "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman",
-    serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-serif: Arial, Helvetica, sans-serif;
 
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
@@ -106,7 +102,7 @@
   h2,
   h3,
   h4 {
-    @apply font-serif font-normal tracking-normal text-ink;
+    @apply font-serif font-bold tracking-normal text-ink;
     text-wrap: balance;
   }
   h1 {
@@ -202,7 +198,7 @@
 
   /* Text styles */
   .label {
-    @apply text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-muted;
+    @apply text-[14px] font-semibold text-ink-muted;
   }
   .muted {
     @apply text-ink-muted;
@@ -303,7 +299,7 @@
     caption-side: top;
   }
   table.tt th {
-    @apply border-b border-ink px-2 py-2 text-left align-bottom text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted;
+    @apply border-b border-ink px-2 py-2 text-left align-bottom text-[14px] font-semibold text-ink-muted;
   }
   table.tt td {
     @apply border-b border-rule px-2 py-2 align-top;
@@ -355,7 +351,7 @@
     }
     table.tt.stack td::before {
       content: attr(data-label);
-      @apply text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted;
+      @apply text-[14px] font-semibold text-ink-muted;
       padding-top: 2px;
     }
     table.tt.stack td.lead {
@@ -383,7 +379,7 @@
     @apply border-t border-rule pt-2;
   }
   .facts dt {
-    @apply text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted;
+    @apply text-[14px] font-semibold text-ink-muted;
   }
   .facts dd {
     @apply tnum mt-0.5 text-[17px];
