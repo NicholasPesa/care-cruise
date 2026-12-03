@@ -1,6 +1,16 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}CARE Cruise sailings timetable{% endblock %}
 {% block content %}
+<section class="wrap pt-8">
+  <img src="{% static 'images/home-banner.jpg' %}" alt="Cruise ship sailing on open water" class="h-[300px] w-full rounded-lg object-cover">
+  <h1 class="mt-6">Welcome to CARE Cruise</h1>
+  <p class="mt-2 text-[17px] text-ink-muted">Sailings from New York, Miami, Boston and more to Bermuda, the Bahamas and the Caribbean.</p>
+  <p class="mt-4 flex flex-wrap gap-3">
+    <a class="btn btn-primary" href="{% url 'trips' %}">Browse sailings</a>
+    <a class="btn" href="{% url 'catalog' %}">Rooms and packages</a>
+  </p>
+</section>
 <section class="wrap pt-8 sm:pt-12">
   {% if lead %}
   <p class="label">Next departure</p>
