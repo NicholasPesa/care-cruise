@@ -31,7 +31,7 @@
   </div>
   {% else %}
   <h1>No upcoming sailings</h1>
-  <p class="mt-3 max-w-[60ch]">The timetable is empty. Staff can add trips, ports and room rates from the staff pages, or load the synthetic demo catalog.</p>
+  <p class="mt-3 max-w-[60ch]">There are no upcoming sailings right now. Please check back soon.</p>
   {% endif %}
 </section>
 <section class="wrap pt-12">
@@ -45,7 +45,7 @@
   <div class="grid gap-6 border-t border-rule pt-5 text-[15px] sm:grid-cols-3">
     <div><h3 class="mb-1">Fares</h3><p class="text-ink-muted">Room rates are per fare-paying passenger per night. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free.</p></div>
     <div><h3 class="mb-1">Rooms</h3><p class="text-ink-muted">A booking holds one or more staterooms for a group. Beds count guests aged {{ BED_MIN_AGE }} and up. <a href="{% url 'catalog' %}">Room types and packages</a>.</p></div>
-    <div><h3 class="mb-1">Payments</h3><p class="text-ink-muted">Payments on this site are simulated ledger entries for a course project. After the first payment, fare-changing edits are locked.</p></div>
+    <div><h3 class="mb-1">Payments</h3><p class="text-ink-muted">After the first payment, changes that affect the price are locked.</p></div>
   </div>
 </section>
 {% endblock %}
