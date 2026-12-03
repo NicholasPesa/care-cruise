@@ -4,7 +4,6 @@ import "./app.css";
 
 import { createRoot } from "react-dom/client";
 import type { ComponentType } from "react";
-import { MobileNav } from "@/islands/MobileNav";
 import { ConfirmSubmit } from "@/islands/ConfirmSubmit";
 import { enhancePassengerFormset } from "@/enhance/passengers";
 import { enhanceAnalytics } from "@/enhance/analytics";
@@ -12,7 +11,6 @@ import { enhanceAnalytics } from "@/enhance/analytics";
 /* Islands: a Django template renders <div data-island="name" data-props-id="id-of-json_script">.
    Everything else on the page stays server-rendered. */
 const islands: Record<string, ComponentType<any>> = {
-  "mobile-nav": MobileNav,
   "confirm-submit": ConfirmSubmit,
 };
 

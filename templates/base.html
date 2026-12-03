@@ -17,7 +17,7 @@
       <img src="{% static 'images/care-logo.png' %}" alt="CARE Cruise logo" class="h-12 w-auto">
       CARE Cruise
     </a>
-    <nav class="site-nav hidden items-center gap-6 text-[15px] md:flex" aria-label="Main navigation">
+    <nav class="site-nav flex items-center gap-6 text-[15px]" aria-label="Main navigation">
       <a href="{% url 'trips' %}" {% if request.path == '/trips/' %}aria-current="page"{% endif %}>Trips</a>
       <a href="{% url 'catalog' %}" {% if request.path == '/catalog/' %}aria-current="page"{% endif %}>Rooms and packages</a>
       {% if user.is_authenticated %}
@@ -32,10 +32,6 @@
         <a class="btn btn-sm btn-primary" href="{% url 'register' %}">Create account</a>
       {% endif %}
     </nav>
-    <div class="md:hidden" data-island="mobile-nav" data-props-id="mobile-nav-props">
-      <a class="btn btn-sm" href="{% url 'trips' %}">Trips</a>
-    </div>
-    {% nav_props %}
   </div>
 </header>
 <main id="main" class="flex-1 pb-16" tabindex="-1">
