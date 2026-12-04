@@ -55,6 +55,7 @@
   <p class="mt-2 max-w-[70ch] text-[15px] text-ink-muted">Rates are USD per fare-paying passenger per night on this sailing. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free. Beds count guests aged {{ BED_MIN_AGE }} and up.</p>
   {% for g in room_groups %}
   <div class="mt-6">
+    {% with room=g.type_name|slugify %}<img src="{% static 'images/rooms/'|add:room|add:'.jpg' %}" alt="{{ g.type_name }}" class="mb-3 h-40 w-64 rounded-lg object-cover">{% endwith %}
     <h3>{{ g.type_name }}</h3>
     <p class="tnum text-[14px] text-ink-muted">{{ g.sqft }} sq ft · {{ g.beds }} bed{{ g.beds|pluralize }} · {{ g.bathrooms|floatformat:'-1' }} bath{{ g.bathrooms|pluralize }} · {{ g.balconies }} balcon{{ g.balconies|pluralize:'y,ies' }} · {{ g.free }} of {{ g.rooms|length }} available</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="{{ g.type_name }} rooms"><table class="tt compact mt-2 max-w-[640px]">
