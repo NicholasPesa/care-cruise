@@ -3,7 +3,7 @@
 <section class="wrap grid gap-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
   <div class="max-w-md">
     <h1>Create a customer account</h1>
-    <p class="mt-2 text-ink-muted">Customer accounts book sailings and see their own bookings. Use fictional contact details for the course demo.</p>
+    <p class="mt-2 text-ink-muted">Customer accounts book sailings and see their own bookings.</p>
     <form method="post" novalidate class="mt-6">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="errorlist nonfield" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}

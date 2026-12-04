@@ -2,7 +2,7 @@
 {% block content %}
 <section class="wrap pt-8 sm:pt-12">
   <h1>Bookings</h1>
-  <p class="mt-2 max-w-[70ch] text-ink-muted">Every group on every sailing, including bookings with no website owner. Open one to see the same page the customer sees, plus the owner.</p>
+  <p class="mt-2 max-w-[70ch] text-ink-muted">All bookings on every sailing.</p>
   {% staff_nav %}
   <form method="get" class="mt-6 flex flex-wrap items-end gap-x-4 gap-y-3 border-y border-rule py-4" role="search">
     {% for field in form %}<div class="field mb-0 w-full sm:w-auto"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}

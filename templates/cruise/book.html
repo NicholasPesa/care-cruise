@@ -3,7 +3,7 @@
 <section class="wrap pt-8 sm:pt-12">
   <p class="label">Sailing {{ trip.trip_id }} · {{ trip.starts|date:'D M j, Y' }} · {{ trip.nights }} night{{ trip.nights|pluralize }}</p>
   <h1 class="route mt-1">Book {{ trip.departure_port }} <span class="text-ink-muted">to</span> {{ trip.arrival_port }}</h1>
-  <p class="mt-3 max-w-[70ch] text-ink-muted">Choose the staterooms for your group, then add every passenger and the room they will sleep in. The booking is saved in one transaction: if any part fails, nothing is saved and your entries stay on this page.</p>
+  <p class="mt-3 max-w-[70ch] text-ink-muted">Choose the staterooms for your group, then add every passenger and the room they will sleep in.</p>
 
   <form method="post" class="mt-8 max-w-[960px]" novalidate id="booking-form">
     {% csrf_token %}

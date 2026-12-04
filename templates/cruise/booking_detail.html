@@ -7,7 +7,7 @@
     <div><dt>Departs</dt><dd>{{ trip.starts|date:'D M j, Y' }}<span class="block text-[14px] text-ink-muted">{{ trip.starts|date:'g:i a' }}</span></dd></div>
     <div><dt>Nights</dt><dd>{{ bill.nights }}</dd></div>
     <div><dt>Group</dt><dd>{{ group.group_type }}<span class="block text-[14px] text-ink-muted">{{ passengers|length }} passenger{{ passengers|length|pluralize }}, {{ rooms|length }} room{{ rooms|length|pluralize }}</span></dd></div>
-    <div><dt>Paid (USD)</dt><dd>${{ bill.paid|floatformat:2 }}<span class="block text-[14px] text-ink-muted">{{ bill.payment_count }} simulated payment{{ bill.payment_count|pluralize }}</span></dd></div>
+    <div><dt>Paid (USD)</dt><dd>${{ bill.paid|floatformat:2 }}<span class="block text-[14px] text-ink-muted">{{ bill.payment_count }} payment{{ bill.payment_count|pluralize }}</span></dd></div>
     <div><dt>Balance due (USD)</dt><dd class="{% if bill.balance > 0 %}text-rust{% endif %}">${{ bill.balance|floatformat:2 }}{% if bill.balance <= 0 %}<span class="block text-[14px] text-ok">Fully paid</span>{% endif %}</dd></div>
   </dl>
   {% if locked %}
@@ -61,7 +61,7 @@
   {% if not locked %}
   <form method="post" action="{% url 'add_room' group.trip_id group.group_number %}" class="mt-4 flex flex-wrap items-end gap-3">
     {% csrf_token %}
-    <div class="field mb-0 w-full max-w-xl"><label for="{{ room_form.stateroom_number.id_for_label }}">Add a stateroom</label>{{ room_form.stateroom_number }}<span class="hint">Only rooms still free on this sailing are listed; the current rate is copied to the booking.</span></div>
+    <div class="field mb-0 w-full max-w-xl"><label for="{{ room_form.stateroom_number.id_for_label }}">Add a stateroom</label>{{ room_form.stateroom_number }}<span class="hint">Only rooms still free on this sailing are listed.</span></div>
     <button type="submit" class="btn">Add stateroom</button>
   </form>
   {% else %}<p class="mt-3 text-[14px] text-ink-muted">Adding or removing staterooms is locked after payment.</p>{% endif %}
@@ -87,7 +87,7 @@
       <div class="field mb-0 w-full sm:w-96"><label for="{{ package_form.package_id.id_for_label }}">Package</label>{{ package_form.package_id }}</div>
       <button type="submit" class="btn">Buy package</button>
     </div>
-    <p class="hint">Minimum age is checked against the passenger's age at departure. The price shown is copied to the booking.</p>
+    <p class="hint">Minimum age is checked against the passenger's age at departure. </p>
   </form>
   {% else %}<p class="mt-3 text-[14px] text-ink-muted">Buying or removing packages is locked after payment.</p>{% endif %}
 </section>
@@ -107,13 +107,13 @@
       <tr class="total"><td colspan="3">Rooms</td><td class="num">${{ bill.room_total|floatformat:2 }}</td></tr>
       <tr class="total"><td colspan="3">Packages</td><td class="num">${{ bill.package_total|floatformat:2 }}</td></tr>
       <tr class="total"><td colspan="3">Total</td><td class="num">${{ bill.total|floatformat:2 }}</td></tr>
-      <tr><td colspan="3">Paid, {{ bill.payment_count }} simulated payment{{ bill.payment_count|pluralize }}</td><td class="num">−${{ bill.paid|floatformat:2 }}</td></tr>
+      <tr><td colspan="3">Paid, {{ bill.payment_count }} payment{{ bill.payment_count|pluralize }}</td><td class="num">−${{ bill.paid|floatformat:2 }}</td></tr>
       <tr class="grand"><td colspan="3">Balance due</td><td class="num">${{ bill.balance|floatformat:2 }}</td></tr>
       </tfoot>
     </table></div>
   </div>
   <div aria-labelledby="pay-h">
-    <h2 id="pay-h" class="mb-3">Payments, simulated</h2>
+    <h2 id="pay-h" class="mb-3"> Payments</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Payments table"><table class="tt compact">
       <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col" class="num">Amount (USD)</th><th scope="col">Method</th><th scope="col">Recorded by</th></tr></thead>
       <tbody>
@@ -124,11 +124,11 @@
     {% if bill.balance > 0 %}
     <form method="post" action="{% url 'pay' group.trip_id group.group_number %}" class="mt-5 max-w-sm border-t border-ink pt-4">
       {% csrf_token %}{{ payment_form.request_id }}
-      <h3 class="mb-1">Record a simulated payment</h3>
-      <p class="mb-3 text-[14px] text-ink-muted">Course demonstration: this adds a ledger row only. No card number is collected and nothing is charged.</p>
+      <h3 class="mb-1">Make a payment</h3>
+      <p class="mb-3 text-[14px] text-ink-muted">Choose an amount and a payment method.</p>
       <div class="field"><label for="{{ payment_form.amount.id_for_label }}">Amount (USD)</label>{{ payment_form.amount }}<span class="hint">Up to the balance due, ${{ bill.balance|floatformat:2 }}.</span></div>
       <div class="field"><label for="{{ payment_form.method.id_for_label }}">Method</label>{{ payment_form.method }}</div>
-      <button type="submit" class="btn btn-primary">Record simulated payment</button>
+      <button type="submit" class="btn btn-primary">Make payment</button>
     </form>
     {% else %}
     <p class="notice notice-ok mt-5 max-w-sm"><strong>Fully paid:</strong> no further payment is due on this booking.</p>
@@ -138,7 +138,7 @@
 
 <section class="wrap pt-10" aria-labelledby="history-h">
   <h2 id="history-h" class="mb-1">Passenger change history</h2>
-  <p class="mb-3 text-[14px] text-ink-muted">Old passenger details, saved automatically by database triggers whenever a passenger is edited or removed.</p>
+  <p class="mb-3 text-[14px] text-ink-muted">Earlier versions of passenger details, saved whenever a passenger is edited or removed.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Passenger change history"><table class="tt compact max-w-[900px]">
     <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">Passenger</th><th scope="col">Old name</th><th scope="col">Old email</th><th scope="col">Old phone</th><th scope="col" class="num">Old room</th></tr></thead>
     <tbody>
