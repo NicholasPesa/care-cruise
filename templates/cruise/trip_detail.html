@@ -1,7 +1,11 @@
 {% extends 'base.html' %}{% block title %}Sailing {{ trip.trip_id }}: {{ trip.departure_port }} to {{ trip.arrival_port }}, CARE Cruise{% endblock %}
+{% load static %}
 {% block content %}
 <section class="wrap pt-8 sm:pt-12">
-  <p class="label">Sailing {{ trip.trip_id }}</p>
+  {% with city=trip.arrival_city|slugify %}
+  <img src="{% static 'images/ports/'|add:city|add:'.jpg' %}" alt="{{ trip.arrival_city }}" class="h-[300px] w-full rounded-lg object-cover" onerror="this.src='{% static 'images/home-banner.jpg' %}'">
+  {% endwith %}
+  <p class="label mt-6">Sailing {{ trip.trip_id }}</p>
   <h1 class="route mt-1">{{ trip.departure_port }} <span class="text-ink-muted">to</span> {{ trip.arrival_port }}</h1>
   <p class="mt-2 text-[17px] text-ink-muted">{{ trip.departure_city }}, {{ trip.departure_country }} to {{ trip.arrival_city }}, {{ trip.arrival_country }}</p>
   <dl class="facts mt-6">
