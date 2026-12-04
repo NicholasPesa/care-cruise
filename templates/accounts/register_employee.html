@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% block title %}Request employee access, CARE Cruise{% endblock %}
 {% block content %}
-<section class="wrap grid gap-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-  <div class="max-w-md">
+<section class="wrap pt-8 sm:pt-12">
+  <div class="mx-auto max-w-md">
     <h1>Request employee access</h1>
     <p class="mt-2 text-ink-muted">An administrator will review your request before you can use the staff pages.</p>
     <form method="post" novalidate class="mt-6">
@@ -12,6 +12,6 @@
     </form>
     <p class="mt-6 text-[15px]">Not an employee? <a href="{% url 'register' %}">Create a customer account</a> instead.</p>
   </div>
-  {% include 'accounts/_roles.html' %}
+  
 </section>
 {% endblock %}

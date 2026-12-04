@@ -1,9 +1,9 @@
 {% extends 'base.html' %}{% block title %}Log in, CARE Cruise{% endblock %}
 {% block content %}
-<section class="wrap grid gap-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-  <div class="max-w-md">
+<section class="wrap pt-8 sm:pt-12">
+  <div class="mx-auto max-w-md">
     <h1>Log in</h1>
-    <p class="mt-2 text-ink-muted">Customers, employees and administrators all sign in here with their email address.</p>
+    <p class="mt-2 text-ink-muted">Sign in with your email address.</p>
     <form method="post" novalidate class="mt-6">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="errorlist nonfield" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
@@ -12,8 +12,8 @@
       <input type="hidden" name="next" value="{{ next }}">
       <button type="submit" class="btn btn-primary">Log in</button>
     </form>
-    <p class="mt-6 text-[15px]">New here? <a href="{% url 'register' %}">Create a customer account</a>.</p>
+    <p class="mt-6 text-[15px]">New here? <a href="{% url 'register' %}">Create a customer account</a>. Employee? <a href="{% url 'register_employee' %}">Request employee access</a>.</p>
   </div>
-  {% include 'accounts/_roles.html' %}
+  
 </section>
 {% endblock %}
