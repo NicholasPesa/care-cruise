@@ -11,8 +11,8 @@
     {% include 'cruise/_booking_table.html' with bookings=recent show_owner=True empty="No bookings recorded yet." %}
   </div>
   <div aria-labelledby="counts-h">
-    <h2 id="counts-h" class="mb-3">Rows per table</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Row counts table"><table class="tt compact max-w-[560px]">
+    <h2 id="counts-h" class="mb-3 text-center">Rows per table</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Row counts table"><table class="tt compact mx-auto max-w-[560px]">
       <thead><tr><th scope="col">Table</th><th scope="col" class="num">Rows</th></tr></thead>
       <tbody>{% for c in counts %}<tr><td class="font-mono text-[13px]">{{ c.table }}</td><td class="num">{{ c.count }}</td></tr>{% endfor %}</tbody>
     </table></div>

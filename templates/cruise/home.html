@@ -41,6 +41,21 @@
   </div>
   {% include 'cruise/_trip_rows.html' with trips=others empty="No further sailings are scheduled after the next departure." %}
 </section>
+<section class="wrap pt-16">
+  <h2 class="text-center">Travel with us</h2>
+  <p class="mx-auto mt-2 max-w-[60ch] text-center text-[17px] text-ink-muted">We sail all over the Atlantic and the Caribbean. Wake up in a new city, walk the beaches of the Bahamas, and explore the harbors of Bermuda.</p>
+  <div class="mt-6 grid gap-6 sm:grid-cols-2">
+    <figure>
+      <img src="{% static 'images/travel-1.jpg' %}" alt="Traveler at a cruise port" class="h-56 w-full rounded-lg object-cover object-top">
+      <figcaption class="mt-2 text-center text-[15px] text-ink-muted">Explore new ports</figcaption>
+    </figure>
+    <figure>
+      <img src="{% static 'images/travel-2.jpg' %}" alt="Cruise ship in blue water" class="h-56 w-full rounded-lg object-cover">
+      <figcaption class="mt-2 text-center text-[15px] text-ink-muted">Relax on the open sea</figcaption>
+    </figure>
+  </div>
+</section>
+
 <section class="wrap pt-12">
   <div class="grid gap-6 border-t border-rule pt-5 text-[15px] sm:grid-cols-3">
     <div><h3 class="mb-1">Fares</h3><p class="text-ink-muted">Room rates are per fare-paying passenger per night. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free.</p></div>
