@@ -337,6 +337,9 @@
   .compact th {
     @apply py-1.5 text-[14px];
   }
+   /* Grid lines for the dining and activities tables. */
+  table.tt.lines th, table.tt.lines td { @apply border border-rule px-2; }
+  table.tt.lines th { @apply bg-paper-deep; }
 
   /* Below md the stacked table turns each row into labelled lines. */
   @media (max-width: 47.99rem) {

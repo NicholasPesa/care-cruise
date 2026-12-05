@@ -79,7 +79,7 @@
 <section class="wrap grid gap-10 pt-12 lg:grid-cols-2">
   <div aria-labelledby="dining-h">
     <h2 id="dining-h" class="mb-3">Dining on board</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Dining table"><table class="tt compact">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Dining table"><table class="tt compact lines">
       <thead><tr><th scope="col">Restaurant</th><th scope="col">Meals</th><th scope="col">Hours</th><th scope="col" class="num">Floor</th><th scope="col">Specialty package</th></tr></thead>
       <tbody>
       {% for r in restaurants %}<tr><td>{{ r.name }}</td><td>{{ r.meals|default:'not listed' }}</td><td class="tnum whitespace-nowrap">{{ r.opens|time:'g:i a' }} to {{ r.closes|time:'g:i a' }}</td><td class="num">{{ r.floor }}</td><td>{% if r.specialty == 'Y' %}Included{% else %}Not included{% endif %}</td></tr>
@@ -89,7 +89,7 @@
   </div>
   <div aria-labelledby="activities-h">
     <h2 id="activities-h" class="mb-3">Activities, free of charge</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Activities table"><table class="tt compact">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Activities table"><table class="tt compact lines">
       <thead><tr><th scope="col">Activity</th><th scope="col" class="num">Units</th><th scope="col">Floors</th><th scope="col" class="num">Minimum age</th></tr></thead>
       <tbody>
       {% for a in activities %}<tr><td>{{ a.name }}</td><td class="num">{{ a.units }}</td><td class="tnum">{{ a.floors|default:'not listed' }}</td><td class="num">{% if a.min_age %}{{ a.min_age }}{% else %}none{% endif %}</td></tr>
@@ -100,9 +100,9 @@
 </section>
 
 <section class="wrap pt-12" aria-labelledby="packages-h">
-  <h2 id="packages-h">Packages</h2>
-  <p class="mt-2 max-w-[70ch] text-[15px] text-ink-muted">Packages are optional, bought per passenger for the whole sailing after booking.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact mt-3 max-w-[760px]">
+  <h2 id="packages-h" class="text-center">Packages</h2>
+  <p class="mt-2 text-center text-[15px] text-ink-muted">Packages are optional, bought per passenger for the whole sailing after booking.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact mx-auto mt-3 max-w-[760px]">
     <thead><tr><th scope="col">Package</th><th scope="col" class="num">Price (USD)</th><th scope="col">Basis</th><th scope="col" class="num">Minimum age at departure</th></tr></thead>
     <tbody>
     {% for p in packages %}<tr><td>{{ p.name }}</td><td class="num">${{ p.price|floatformat:2 }}</td><td>{% if p.basis == 'PER_NIGHT' %}per person per night{% else %}per person for the trip{% endif %}</td><td class="num">{{ p.min_age }}</td></tr>
