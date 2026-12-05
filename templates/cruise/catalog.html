@@ -1,4 +1,5 @@
 {% extends 'base.html' %}{% block title %}Rooms and packages, CARE Cruise{% endblock %}
+{% load static %}
 {% block content %}
 <section class="wrap pt-8 sm:pt-12">
   <h1>Staterooms and packages</h1>
@@ -11,7 +12,7 @@
   <table class="tt stack">
     <thead><tr><th scope="col">Type</th><th scope="col" class="num">Size (sq ft)</th><th scope="col" class="num">Beds</th><th scope="col" class="num">Bathrooms</th><th scope="col" class="num">Balconies</th><th scope="col" class="num">Rooms on ship</th></tr></thead>
     <tbody>
-    {% for t in types %}<tr><td class="lead route" data-label="Type">{{ t.name }}</td><td class="num" data-label="Size">{{ t.sqft }} sq ft</td><td class="num" data-label="Beds">{{ t.beds }}</td><td class="num" data-label="Bathrooms">{{ t.bathrooms|floatformat:'-1' }}</td><td class="num" data-label="Balconies">{{ t.balconies }}</td><td class="num" data-label="Rooms on ship">{{ t.rooms }}</td></tr>
+    {% for t in types %}<tr><td class="lead route" data-label="Type">{% with room=t.name|slugify %}<img src="{% static 'images/rooms/'|add:room|add:'.jpg' %}" alt="{{ t.name }}" class="mb-2 h-24 w-36 rounded object-cover">{% endwith %}{{ t.name }}</td><td class="num" data-label="Size">{{ t.sqft }} sq ft</td><td class="num" data-label="Beds">{{ t.beds }}</td><td class="num" data-label="Bathrooms">{{ t.bathrooms|floatformat:'-1' }}</td><td class="num" data-label="Balconies">{{ t.balconies }}</td><td class="num" data-label="Rooms on ship">{{ t.rooms }}</td></tr>
     {% empty %}<tr><td colspan="6" class="text-ink-muted">No stateroom types are defined yet.</td></tr>{% endfor %}
     </tbody>
   </table>
@@ -19,7 +20,7 @@
 </section>
 <section class="wrap pt-10">
   <h2 class="mb-1">Packages</h2>
-  <p class="mb-3 text-[15px] text-ink-muted">Bought per passenger for the whole sailing, never for part of it. The price is copied to the booking at purchase time.</p>
+  <p class="mb-3 text-[15px] text-ink-muted">Bought per passenger for the whole sailing, never for part of it.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact max-w-[760px]">
     <thead><tr><th scope="col">Package</th><th scope="col" class="num">Price (USD)</th><th scope="col">Basis</th><th scope="col" class="num">Minimum age at departure</th></tr></thead>
     <tbody>

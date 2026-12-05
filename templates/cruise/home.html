@@ -1,12 +1,22 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}CARE Cruise sailings timetable{% endblock %}
 {% block content %}
+<section class="wrap pt-8">
+  <img src="{% static 'images/home-banner.jpg' %}" alt="Cruise ship sailing on open water" class="h-[300px] w-full rounded-lg object-cover">
+  <h1 class="mt-6">Welcome to CARE Cruise</h1>
+  <p class="mt-2 text-[17px] text-ink-muted">Sailings from New York, Miami, Boston and more to Bermuda, the Bahamas and the Caribbean.</p>
+  <p class="mt-4 flex flex-wrap gap-3">
+    <a class="btn btn-primary" href="{% url 'trips' %}">Browse sailings</a>
+    <a class="btn" href="{% url 'catalog' %}">Rooms and packages</a>
+  </p>
+</section>
 <section class="wrap pt-8 sm:pt-12">
   {% if lead %}
   <p class="label">Next departure</p>
   <div class="mt-2 grid gap-8 border-t border-ink pt-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
     <div>
-      <h1 class="route text-[2.4rem] leading-[1.05] sm:text-[3.2rem]">{{ lead.departure_port }}<br><span class="text-ink-muted">to</span> {{ lead.arrival_port }}</h1>
+      <h2 class="route">{{ lead.departure_port }}<br><span class="text-ink-muted">to</span> {{ lead.arrival_port }}</h2>
       <p class="mt-3 text-[17px] text-ink-muted">{{ lead.departure_city }}, {{ lead.departure_country }} to {{ lead.arrival_city }}, {{ lead.arrival_country }}. Sailing {{ lead.trip_id }}.</p>
       <p class="mt-6"><a class="btn btn-primary" href="{% url 'trip_detail' lead.trip_id %}">Open this sailing</a></p>
     </div>
@@ -21,7 +31,7 @@
   </div>
   {% else %}
   <h1>No upcoming sailings</h1>
-  <p class="mt-3 max-w-[60ch]">The timetable is empty. Staff can add trips, ports and room rates from the staff pages, or load the synthetic demo catalog.</p>
+  <p class="mt-3 max-w-[60ch]">There are no upcoming sailings right now. Please check back soon.</p>
   {% endif %}
 </section>
 <section class="wrap pt-12">
@@ -35,7 +45,7 @@
   <div class="grid gap-6 border-t border-rule pt-5 text-[15px] sm:grid-cols-3">
     <div><h3 class="mb-1">Fares</h3><p class="text-ink-muted">Room rates are per fare-paying passenger per night. Guests aged {{ FARE_MIN_AGE }} and up pay the fare; younger children travel free.</p></div>
     <div><h3 class="mb-1">Rooms</h3><p class="text-ink-muted">A booking holds one or more staterooms for a group. Beds count guests aged {{ BED_MIN_AGE }} and up. <a href="{% url 'catalog' %}">Room types and packages</a>.</p></div>
-    <div><h3 class="mb-1">Payments</h3><p class="text-ink-muted">Payments on this site are simulated ledger entries for a course project. After the first payment, fare-changing edits are locked.</p></div>
+    <div><h3 class="mb-1">Payments</h3><p class="text-ink-muted">After the first payment, changes that affect the price are locked.</p></div>
   </div>
 </section>
 {% endblock %}

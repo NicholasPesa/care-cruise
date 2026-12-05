@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F6F3EB">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
 <title>{% block title %}CARE Cruise{% endblock %}</title>
 <link rel="stylesheet" href="{% static 'dist/app.css' %}">
 <script type="module" src="{% static 'dist/app.js' %}"></script>
@@ -12,7 +13,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="border-b border-ink bg-paper">
   <div class="wrap flex min-h-16 items-center justify-between gap-6 py-2">
-    <a class="route text-[22px] leading-none no-underline" href="{% url 'home' %}">CARE Cruise</a>
+    <a class="route flex items-center gap-3 text-[22px] leading-none no-underline" href="{% url 'home' %}">
+      <img src="{% static 'images/care-logo.png' %}" alt="CARE Cruise logo" class="h-12 w-auto">
+      CARE Cruise
+    </a>
     <nav class="site-nav flex items-center gap-6 text-[15px]" aria-label="Main navigation">
       <a href="{% url 'trips' %}" {% if request.path == '/trips/' %}aria-current="page"{% endif %}>Trips</a>
       <a href="{% url 'catalog' %}" {% if request.path == '/catalog/' %}aria-current="page"{% endif %}>Rooms and packages</a>
@@ -44,5 +48,11 @@
 {% endif %}
 {% block content %}{% endblock %}
 </main>
+<footer class="border-t border-rule bg-paper-deep">
+  <div class="wrap flex flex-wrap justify-between gap-2 py-6 text-[14px] text-ink-muted">
+    <span>&copy; 2026 CARE Cruise</span> 
+    <span>CS-GY 6083 project by Team NTN</span>  
+  </div>
+</footer>
 </body>
 </html>

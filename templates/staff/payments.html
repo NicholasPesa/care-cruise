@@ -1,8 +1,8 @@
 {% extends 'base.html' %}{% load care_extras %}{% block title %}Payment ledger, staff, CARE Cruise{% endblock %}
 {% block content %}
 <section class="wrap pt-8 sm:pt-12">
-  <h1>Payment ledger, simulated</h1>
-  <p class="mt-2 max-w-[70ch] text-ink-muted">Append-only. Payments are recorded from a booking page; this ledger is read-only and lists the newest {{ payments|length }} entr{{ payments|length|pluralize:'y,ies' }}. Amounts are USD and no real money moved.</p>
+  <h1>Payments</h1>
+  <p class="mt-2 max-w-[70ch] text-ink-muted">Most recent payments, in USD.</p>
   {% staff_nav %}
   <div class="table-wrap mt-6" tabindex="0" role="region" aria-label="Payment ledger">
   <table class="tt compact">
