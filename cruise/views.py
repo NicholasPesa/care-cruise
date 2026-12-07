@@ -288,9 +288,9 @@ def pay(request, trip_id, group_number):
         pid, replayed = services.record_payment(request.user, trip_id, group_number, form.cleaned_data["amount"],
                                                 form.cleaned_data["method"], form.cleaned_data["request_id"])
         if replayed:
-            messages.success(request, f"Payment #{pid} was already recorded (simulated, no card was charged).")
+            messages.success(request, f"Payment #{pid} was already recorded.")
         else:
-            messages.success(request, f"Payment #{pid} recorded (simulated, no card was charged).")
+            messages.success(request, f"Payment #{pid} recorded.")
     except services.ServiceError as exc:
         messages.error(request, exc.message)
     return _back_to_booking(trip_id, group_number)

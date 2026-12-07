@@ -1,5 +1,6 @@
 {% extends 'base.html' %}{% load care_extras %}{% block title %}Booking, sailing {{ group.trip_id }} group {{ group.group_number }}, CARE Cruise{% endblock %}
 {% block content %}
+<div class="mx-auto max-w-[960px]">
 <section class="wrap pt-8 sm:pt-12">
   <p class="label">Sailing {{ group.trip_id }} · Group {{ group.group_number }}{% if user.is_staff %} · owner {{ group.owner_email|default:'none (historical row)' }}{% endif %}</p>
   <h1 class="route mt-1">{{ trip.departure_port }} <span class="text-ink-muted">to</span> {{ trip.arrival_port }}</h1>
@@ -7,28 +8,28 @@
     <div><dt>Departs</dt><dd>{{ trip.starts|date:'D M j, Y' }}<span class="block text-[14px] text-ink-muted">{{ trip.starts|date:'g:i a' }}</span></dd></div>
     <div><dt>Nights</dt><dd>{{ bill.nights }}</dd></div>
     <div><dt>Group</dt><dd>{{ group.group_type }}<span class="block text-[14px] text-ink-muted">{{ passengers|length }} passenger{{ passengers|length|pluralize }}, {{ rooms|length }} room{{ rooms|length|pluralize }}</span></dd></div>
-    <div><dt>Paid (USD)</dt><dd>${{ bill.paid|floatformat:2 }}<span class="block text-[14px] text-ink-muted">{{ bill.payment_count }} payment{{ bill.payment_count|pluralize }}</span></dd></div>
+    <div><dt>Total (USD)</dt><dd>${{ bill.total|floatformat:2 }}<span class="block text-[14px] text-ink-muted">${{ bill.paid|floatformat:2 }} paid</span></dd></div>
     <div><dt>Balance due (USD)</dt><dd class="{% if bill.balance > 0 %}text-rust{% endif %}">${{ bill.balance|floatformat:2 }}{% if bill.balance <= 0 %}<span class="block text-[14px] text-ok">Fully paid</span>{% endif %}</dd></div>
   </dl>
   {% if locked %}
-  <p class="notice notice-lock mt-6 max-w-[80ch]"><strong>Payment recorded:</strong> passengers, birth dates, staterooms and packages are fixed because they change the fare. Names and contact details can still be corrected from each passenger's Edit link.</p>
+  <p class="notice notice-lock mt-6">A payment has been made, so passengers, rooms and packages can't change. You can still correct names and contact details.</p>
   {% else %}
-  <p class="notice mt-6 max-w-[80ch]"><strong>No payment yet:</strong> passengers, staterooms and packages can still change, and the whole booking can be deleted. The first payment locks fare-changing edits.</p>
+  <p class="notice mt-6">You can change this booking until the first payment.</p>
   {% endif %}
 </section>
 
 <section class="wrap pt-10" aria-labelledby="pax-h">
   <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
     <h2 id="pax-h">Passengers</h2>
-    {% if not locked %}<a class="btn btn-sm" href="{% url 'add_passenger' group.trip_id group.group_number %}">Add passenger</a>{% else %}<span class="text-[14px] text-ink-muted">Adding passengers is locked after payment.</span>{% endif %}
+    {% if not locked %}<a class="btn btn-sm" href="{% url 'add_passenger' group.trip_id group.group_number %}">Add passenger</a>{% endif %}
   </div>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Passengers table">
-  <table class="tt stack">
+  <table class="tt stack lines">
     <thead><tr><th scope="col">Name</th><th scope="col">Born</th><th scope="col" class="num">Room</th><th scope="col">Packages</th><th scope="col">Contact</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
     {% for p in passengers %}
     <tr>
-      <td class="lead" data-label="Name"><span class="route">{{ p.first_name }} {{ p.last_name }}</span><span class="block text-[13px] text-ink-muted">{{ p.gender }} · {{ p.nationality }} · passenger {{ p.id }}</span></td>
+      <td class="lead" data-label="Name"><span class="route">{{ p.first_name }} {{ p.last_name }}</span><span class="block text-[13px] text-ink-muted">{{ p.gender }} · {{ p.nationality }}</span></td>
       <td class="tnum" data-label="Born">{{ p.birth_date|date:'M j, Y' }}</td>
       <td class="num" data-label="Room">{{ p.stateroom_number|default:'none' }}</td>
       <td data-label="Packages">{{ p.package_names|default:'none' }}</td>
@@ -49,97 +50,96 @@
 
 <section class="wrap pt-10" aria-labelledby="rooms-h">
   <h2 id="rooms-h" class="mb-3">Staterooms</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Staterooms table"><table class="tt compact max-w-[820px]">
-    <thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Location</th><th scope="col" class="num">Beds</th><th scope="col" class="num">Occupants</th><th scope="col" class="num">Rate per night</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Staterooms table"><table class="tt compact lines">
+    <thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Location</th><th scope="col" class="num">Beds</th><th scope="col" class="num">Occupants</th><th scope="col" class="num">Rate per night</th>{% if not locked %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
     <tbody>
     {% for r in rooms %}
     <tr><td class="tnum">{{ r.number }}</td><td>{{ r.type_name }}</td><td>{{ r.location }}</td><td class="num">{{ r.beds }}</td><td class="num">{{ r.occupants }}</td><td class="num">${{ r.rate|floatformat:2 }}</td>
-      <td class="actions">{% if not locked %}<form method="post" action="{% url 'remove_room' group.trip_id group.group_number r.number %}" id="rm-room-{{ r.number }}" class="inline">{% csrf_token %}</form>{% confirm_submit "rm-room-{a}" "Remove" "Remove this stateroom?" "The room is released for other groups. Move its passengers to another room first; a booking must keep at least one stateroom." "Remove stateroom" a=r.number %}{% endif %}</td></tr>
+      {% if not locked %}<td class="actions"><form method="post" action="{% url 'remove_room' group.trip_id group.group_number r.number %}" id="rm-room-{{ r.number }}" class="inline">{% csrf_token %}</form>{% confirm_submit "rm-room-{a}" "Remove" "Remove this stateroom?" "The room is released for other groups. Move its passengers to another room first; a booking must keep at least one stateroom." "Remove stateroom" a=r.number %}</td>{% endif %}</tr>
     {% endfor %}
     </tbody>
   </table></div>
   {% if not locked %}
-  <form method="post" action="{% url 'add_room' group.trip_id group.group_number %}" class="mt-4 flex flex-wrap items-end gap-3">
-    {% csrf_token %}
-    <div class="field mb-0 w-full max-w-xl"><label for="{{ room_form.stateroom_number.id_for_label }}">Add a stateroom</label>{{ room_form.stateroom_number }}<span class="hint">Only rooms still free on this sailing are listed.</span></div>
-    <button type="submit" class="btn">Add stateroom</button>
-  </form>
-  {% else %}<p class="mt-3 text-[14px] text-ink-muted">Adding or removing staterooms is locked after payment.</p>{% endif %}
+  <details class="mt-4">
+    <summary class="btn btn-sm cursor-pointer">Add a stateroom</summary>
+    <form method="post" action="{% url 'add_room' group.trip_id group.group_number %}" class="mt-3 flex flex-wrap items-end gap-3">
+      {% csrf_token %}
+      <div class="field mb-0 w-full max-w-xl"><label for="{{ room_form.stateroom_number.id_for_label }}">Stateroom</label>{{ room_form.stateroom_number }}</div>
+      <button type="submit" class="btn">Add stateroom</button>
+    </form>
+  </details>
+  {% endif %}
 </section>
 
 <section class="wrap pt-10" aria-labelledby="pkg-h">
   <h2 id="pkg-h" class="mb-3">Packages</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact max-w-[900px]">
-    <thead><tr><th scope="col">Passenger</th><th scope="col">Package</th><th scope="col">Basis</th><th scope="col" class="num">Unit price (USD)</th><th scope="col">Bought</th><th scope="col" class="num">Charge (USD)</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Packages table"><table class="tt compact lines">
+    <thead><tr><th scope="col">Passenger</th><th scope="col">Package</th><th scope="col">Basis</th><th scope="col" class="num">Unit price (USD)</th><th scope="col">Bought</th><th scope="col" class="num">Charge (USD)</th>{% if not locked %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
     <tbody>
     {% for l in bill.lines %}{% if l.kind == 'package' %}
     <tr><td>{{ l.name }}</td><td>{{ l.package }}</td><td>{% if l.basis == 'PER_NIGHT' %}per night{% else %}per trip{% endif %}</td><td class="num">${{ l.rate|floatformat:2 }}</td><td class="tnum">{{ l.purchase_date|date:'M j, Y' }}</td><td class="num">${{ l.charge|floatformat:2 }}</td>
-      <td class="actions">{% if not locked %}<form method="post" action="{% url 'remove_package' group.trip_id group.group_number l.passenger_id l.package_id %}" id="rm-pkg-{{ l.passenger_id }}-{{ l.package_id }}" class="inline">{% csrf_token %}</form>{% confirm_submit "rm-pkg-{a}-{b}" "Remove" "Remove this package?" "The package is removed from this passenger and the bill is recalculated." "Remove package" a=l.passenger_id b=l.package_id %}{% endif %}</td></tr>
+      {% if not locked %}<td class="actions"><form method="post" action="{% url 'remove_package' group.trip_id group.group_number l.passenger_id l.package_id %}" id="rm-pkg-{{ l.passenger_id }}-{{ l.package_id }}" class="inline">{% csrf_token %}</form>{% confirm_submit "rm-pkg-{a}-{b}" "Remove" "Remove this package?" "The package is removed from this passenger and the bill is recalculated." "Remove package" a=l.passenger_id b=l.package_id %}</td>{% endif %}</tr>
     {% endif %}{% endfor %}
-    {% if bill.package_total == 0 %}<tr><td colspan="7" class="text-ink-muted">No packages bought. Packages are optional and priced per passenger.</td></tr>{% endif %}
+    {% if bill.package_total == 0 %}<tr><td colspan="7" class="text-ink-muted">No packages yet.</td></tr>{% endif %}
     </tbody>
   </table></div>
   {% if not locked %}
-  <form method="post" action="{% url 'buy_package' group.trip_id group.group_number %}" class="mt-4">
-    {% csrf_token %}
-    <div class="flex flex-wrap items-end gap-3">
+  <details class="mt-4">
+    <summary class="btn btn-sm cursor-pointer">Buy a package</summary>
+    <form method="post" action="{% url 'buy_package' group.trip_id group.group_number %}" class="mt-3 flex flex-wrap items-end gap-3">
+      {% csrf_token %}
       <div class="field mb-0 w-full sm:w-60"><label for="{{ package_form.passenger_id.id_for_label }}">Passenger</label>{{ package_form.passenger_id }}</div>
       <div class="field mb-0 w-full sm:w-96"><label for="{{ package_form.package_id.id_for_label }}">Package</label>{{ package_form.package_id }}</div>
       <button type="submit" class="btn">Buy package</button>
-    </div>
-    <p class="hint">Minimum age is checked against the passenger's age at departure. </p>
-  </form>
-  {% else %}<p class="mt-3 text-[14px] text-ink-muted">Buying or removing packages is locked after payment.</p>{% endif %}
+    </form>
+  </details>
+  {% endif %}
 </section>
 
 <section class="wrap grid gap-10 pt-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
   <div aria-labelledby="bill-h">
-    <h2 id="bill-h" class="mb-3">Bill</h2>
+    <h2 id="bill-h" class="mb-3">Bill (USD)</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Bill table"><table class="tt compact">
-      <caption>All amounts in USD. Room fares are the booked rate per fare-paying passenger per night.</caption>
       <thead><tr><th scope="col">Item</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Nights</th><th scope="col" class="num">Charge</th></tr></thead>
       <tbody>
       {% for l in bill.lines %}
-      <tr><td>{% if l.kind == 'room' %}{{ l.name }} <span class="text-ink-muted">· age {{ l.age }} · room {{ l.room }}{% if l.note %} · {{ l.note }}{% endif %}</span>{% else %}{{ l.name }} <span class="text-ink-muted">· {{ l.package }}</span>{% endif %}</td><td class="num">${{ l.rate|floatformat:2 }}</td><td class="num">{{ l.nights }}</td><td class="num">${{ l.charge|floatformat:2 }}</td></tr>
+      <tr><td>{% if l.kind == 'room' %}{{ l.name }} <span class="text-ink-muted">· room {{ l.room }}{% if l.note %} · {{ l.note }}{% endif %}</span>{% else %}{{ l.name }} <span class="text-ink-muted">· {{ l.package }}</span>{% endif %}</td><td class="num">${{ l.rate|floatformat:2 }}</td><td class="num">{{ l.nights }}</td><td class="num">${{ l.charge|floatformat:2 }}</td></tr>
       {% endfor %}
       </tbody>
       <tfoot>
-      <tr class="total"><td colspan="3">Rooms</td><td class="num">${{ bill.room_total|floatformat:2 }}</td></tr>
-      <tr class="total"><td colspan="3">Packages</td><td class="num">${{ bill.package_total|floatformat:2 }}</td></tr>
       <tr class="total"><td colspan="3">Total</td><td class="num">${{ bill.total|floatformat:2 }}</td></tr>
-      <tr><td colspan="3">Paid, {{ bill.payment_count }} payment{{ bill.payment_count|pluralize }}</td><td class="num">−${{ bill.paid|floatformat:2 }}</td></tr>
+      <tr><td colspan="3">Paid</td><td class="num">−${{ bill.paid|floatformat:2 }}</td></tr>
       <tr class="grand"><td colspan="3">Balance due</td><td class="num">${{ bill.balance|floatformat:2 }}</td></tr>
       </tfoot>
     </table></div>
   </div>
   <div aria-labelledby="pay-h">
-    <h2 id="pay-h" class="mb-3"> Payments</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Payments table"><table class="tt compact">
-      <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col" class="num">Amount (USD)</th><th scope="col">Method</th><th scope="col">Recorded by</th></tr></thead>
+    <h2 id="pay-h" class="mb-3">Payments</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Payments table"><table class="tt compact lines">
+      <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col" class="num">Amount (USD)</th><th scope="col">Method</th></tr></thead>
       <tbody>
-      {% for p in payments %}<tr><td class="tnum">#{{ p.id }}</td><td class="tnum">{{ p.paid_on|date:'M j, Y' }}</td><td class="num">${{ p.amount|floatformat:2 }}</td><td>{{ p.method }}</td><td>{{ p.recorded_by|default:'not recorded' }}</td></tr>
-      {% empty %}<tr><td colspan="5" class="text-ink-muted">No payments recorded yet.</td></tr>{% endfor %}
+      {% for p in payments %}<tr><td class="tnum">#{{ p.id }}</td><td class="tnum">{{ p.paid_on|date:'M j, Y' }}</td><td class="num">${{ p.amount|floatformat:2 }}</td><td>{{ p.method }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-ink-muted">No payments yet.</td></tr>{% endfor %}
       </tbody>
     </table></div>
     {% if bill.balance > 0 %}
     <form method="post" action="{% url 'pay' group.trip_id group.group_number %}" class="mt-5 max-w-sm border-t border-ink pt-4">
       {% csrf_token %}{{ payment_form.request_id }}
       <h3 class="mb-1">Make a payment</h3>
-      <p class="mb-3 text-[14px] text-ink-muted">Choose an amount and a payment method.</p>
-      <div class="field"><label for="{{ payment_form.amount.id_for_label }}">Amount (USD)</label>{{ payment_form.amount }}<span class="hint">Up to the balance due, ${{ bill.balance|floatformat:2 }}.</span></div>
+      <div class="field"><label for="{{ payment_form.amount.id_for_label }}">Amount (USD)</label>{{ payment_form.amount }}<span class="hint">Up to ${{ bill.balance|floatformat:2 }}.</span></div>
       <div class="field"><label for="{{ payment_form.method.id_for_label }}">Method</label>{{ payment_form.method }}</div>
       <button type="submit" class="btn btn-primary">Make payment</button>
     </form>
     {% else %}
-    <p class="notice notice-ok mt-5 max-w-sm"><strong>Fully paid:</strong> no further payment is due on this booking.</p>
+    <p class="notice notice-ok mt-5"><strong>Fully paid.</strong> Nothing more is due on this booking.</p>
     {% endif %}
   </div>
 </section>
 
 <section class="wrap pt-10" aria-labelledby="history-h">
   <h2 id="history-h" class="mb-1">Passenger change history</h2>
-  <p class="mb-3 text-[14px] text-ink-muted">Earlier versions of passenger details, saved whenever a passenger is edited or removed.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Passenger change history"><table class="tt compact max-w-[900px]">
+    <p class="mb-3 text-[14px] text-ink-muted">Earlier versions of passenger details, saved whenever a passenger is edited or removed.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Passenger change history"><table class="tt compact lines">
     <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">Passenger</th><th scope="col">Old name</th><th scope="col">Old email</th><th scope="col">Old phone</th><th scope="col" class="num">Old room</th></tr></thead>
     <tbody>
     {% for h in history %}<tr><td class="tnum">{{ h.changed_at|date:'M j, Y H:i' }}</td><td>{% if h.action == 'DELETE' %}Removed{% else %}Edited{% endif %}</td><td class="tnum">#{{ h.passenger_id }}</td><td>{{ h.old_name }}</td><td>{{ h.email|default:'-' }}</td><td>{{ h.phone|default:'-' }}</td><td class="num">{{ h.stateroom_number|default:'-' }}</td></tr>
@@ -152,12 +152,13 @@
   <div class="border-t border-rule pt-5">
     <h2 id="delete-h" class="text-[1.2rem]">Delete this booking</h2>
     {% if not locked %}
-    <p class="mt-1 mb-3 max-w-[70ch] text-[15px] text-ink-muted">Allowed only while no payment has been recorded. The staterooms are released for other groups and the passengers are removed.</p>
+    <p class="mt-1 mb-3 max-w-[70ch] text-[15px] text-ink-muted">You can delete this booking until the first payment.</p>
     <form method="post" action="{% url 'delete_booking' group.trip_id group.group_number %}" id="delete-booking">{% csrf_token %}{% if user.is_staff %}<input type="hidden" name="from" value="staff">{% endif %}</form>
     {% confirm_submit "delete-booking" "Delete booking" "Delete this entire booking?" "Sailing {a}, group {b}: its staterooms are released and its passengers removed. This cannot be undone." "Delete booking" size="default" a=group.trip_id b=group.group_number %}
     {% else %}
-    <p class="mt-1 max-w-[70ch] text-[15px] text-ink-muted">Not available: a payment has been recorded. Contact CARE staff to cancel a paid booking.</p>
+    <p class="mt-1 max-w-[70ch] text-[15px] text-ink-muted">To cancel a paid booking, contact CARE staff.</p>
     {% endif %}
   </div>
 </section>
+</div>
 {% endblock %}
