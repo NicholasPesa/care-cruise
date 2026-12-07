@@ -106,7 +106,7 @@ export async function enhanceAnalytics() {
         borderColor: RUST,
         backgroundColor: "rgba(136, 61, 44, 0.12)",
         fill: true,
-        cubicInterpolationMode: "monotone", 
+        tension: 0, // straight lines: monthly totals, no values in between
         pointRadius: 4,
         pointBackgroundColor: RUST,
       }],
@@ -168,7 +168,7 @@ export async function enhanceAnalytics() {
         borderColor: RUST,
         backgroundColor: "rgba(136, 61, 44, 0.12)",
         fill: true,
-        cubicInterpolationMode: "monotone",
+        tension: 0, // straight lines: monthly totals, no values in between
         pointRadius: 3,
       }],
     },
