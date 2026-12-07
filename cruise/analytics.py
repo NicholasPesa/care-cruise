@@ -62,6 +62,26 @@ ORDER BY month
 """
 
 
+def fill_missing_months(rows, value_key):
+    # GROUP BY month skips months with no data, so a line chart would jump straight
+    # from e.g. July to September. Add the missing months with a value of 0.
+    if not rows:
+        return rows
+    values = {row["month"]: row[value_key] for row in rows}
+    year, month = map(int, rows[0]["month"].split("-"))
+    last = rows[-1]["month"]
+    result = []
+    while True:
+        key = f"{year:04d}-{month:02d}"
+        result.append({"month": key, value_key: values.get(key, 0)})
+        if key == last:
+            break
+        month += 1
+        if month == 13:
+            year, month = year + 1, 1
+    return result
+
+
 def dashboard():
     summary = fetch_all(SUMMARY_SQL)[0]
 
@@ -78,6 +98,6 @@ def dashboard():
     result["summary"] = summary
     result["packages"] = fetch_all(PACKAGES_SQL)
     result["revenue_by_destination"] = fetch_all(REVENUE_BY_DESTINATION_SQL)
-    result["monthly_revenue"] = fetch_all(MONTHLY_REVENUE_SQL)
-    result["bookings_by_month"] = fetch_all(BOOKINGS_BY_MONTH_SQL)
+    result["monthly_revenue"] = fill_missing_months(fetch_all(MONTHLY_REVENUE_SQL), "revenue")
+    result["bookings_by_month"] = fill_missing_months(fetch_all(BOOKINGS_BY_MONTH_SQL), "bookings")
     return result

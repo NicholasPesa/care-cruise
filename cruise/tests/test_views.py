@@ -154,3 +154,11 @@ class BookingPageTests(TestCase):
         self.assertNotContains(r, "Renamed Port")
         self.assertContains(self.client.get(reverse("analytics")), 'id="chart-monthly_revenue"')
         self.assertEqual(self.client.get(reverse("api_analytics")).status_code, 200)
+
+    def test_analytics_fills_missing_months(self):
+        from cruise.analytics import fill_missing_months
+        rows = [{"month": "2026-11", "bookings": 2}, {"month": "2027-02", "bookings": 1}]
+        self.assertEqual(fill_missing_months(rows, "bookings"), [
+            {"month": "2026-11", "bookings": 2}, {"month": "2026-12", "bookings": 0},
+            {"month": "2027-01", "bookings": 0}, {"month": "2027-02", "bookings": 1}])
+        self.assertEqual(fill_missing_months([], "revenue"), [])

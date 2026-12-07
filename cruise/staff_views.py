@@ -48,7 +48,7 @@ def analytics(request):
         ("monthly_revenue", "Monthly revenue", "Collected payments (USD) by the month they were paid"),
         ("destinations", "Revenue by destination", "Collected payments (USD) by the port where the trip ends"),
         ("packages", "Package popularity", "Passengers who bought each package"),
-        ("trend", "Booking trend", "Bookings per month, by departure month (the schema has no booking date)"),
+        ("trend", "Bookings by departure month", "Number of bookings for trips leaving in each month (the schema has no booking date)"),
     ]
     return render(request, "staff/analytics.html", {"cards": cards, "charts": charts})
 
