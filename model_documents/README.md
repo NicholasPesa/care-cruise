@@ -1,0 +1,1 @@
+Place the supplied model PDFs here as `logical.pdf` and `relational.pdf` before building or deploying. The review page and PDFs are public to anyone with their unlisted URLs; they do not require authentication.

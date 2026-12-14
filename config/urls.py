@@ -4,8 +4,11 @@ from django.urls import path
 
 from accounts import views as account_views
 from cruise import api, staff_views, views
+from cruise import model_review
 
 urlpatterns = [
+    path("model-review/Zh9EHfJKZR34ERo17aeqls4BQM5pw9f6/", model_review.index, name="model_review"),
+    path("model-review/Zh9EHfJKZR34ERo17aeqls4BQM5pw9f6/<str:model>.pdf", model_review.pdf, name="model_review_pdf"),
     path("", views.home, name="home"),
     path("trips/", views.trips, name="trips"),
     path("trips/<int:trip_id>/", views.trip_detail, name="trip_detail"),

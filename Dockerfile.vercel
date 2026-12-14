@@ -23,6 +23,7 @@ COPY --chown=care:care sql ./sql
 COPY --from=assets --chown=care:care /build/static/dist ./static/dist
 COPY --chown=care:care static/images ./static/images
 COPY --chown=care:care templates ./templates
+COPY --chown=care:care model_documents ./model_documents
 COPY --chown=care:care certs ./certs
 COPY --chown=care:care manage.py ./
 COPY --chown=care:care scripts/serve_vercel.sh ./scripts/
