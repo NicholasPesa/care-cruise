@@ -2,6 +2,17 @@
 from .settings import *  # noqa: F403
 
 DEBUG = False
+# Send Django's unhandled request exceptions to the container logs. Django's
+# default production configuration otherwise emails admins instead of printing
+# the traceback, leaving only the 500 status in Vercel's request logs.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+    },
+}
 CARE_PUBLIC_DEMO = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
